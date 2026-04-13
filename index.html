@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LearnTrack — Learning Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      :root {
+        --p: #4f46e5; --p2: #6366f1; --p3: #eef2ff;
+        --teal: #0d9488; --teal2: #ccfbf1;
+        --orange: #ea580c; --orange2: #fff7ed;
+        --green: #16a34a; --green2: #dcfce7;
+        --red: #dc2626; --red2: #fee2e2;
+        --yellow: #d97706; --yellow2: #fef3c7;
+        --sky: #0284c7; --sky2: #e0f2fe;
+        --txt: #111827; --txt2: #6b7280; --txt3: #9ca3af;
+        --border: #e5e7eb; --border2: #f3f4f6;
+        --bg: #f9fafb; --card: #ffffff;
+        --shadow: 0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+        --shadow2: 0 4px 16px rgba(79,70,229,.12);
+        --shadow3: 0 10px 40px rgba(79,70,229,.18);
+        --radius: 12px; --radius2: 8px;
+        --sidebar-w: 260px;
+        --transition: all .22s cubic-bezier(.4,0,.2,1);
+      }
+      body { font-family:"DM Sans",sans-serif; background:var(--bg); color:var(--txt); overflow-x:hidden; font-size:14px; line-height:1.5; }
+
+      /* ── LAYOUT ─────────────────────────────── */
+      .app { display:flex; height:100vh; overflow:hidden; }
+
+      /* ── SIDEBAR ────────────────────────────── */
+      .sidebar {
+        width: var(--sidebar-w);
+        min-width: var(--sidebar-w);
+        background: var(--card);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0; left: 0;
+        height: 100vh;
+        transition: width .3s cubic-bezier(.4,0,.2,1), min-width .3s cubic-bezier(.4,0,.2,1);
+        z-index: 200;
+        overflow: hidden;
+      }
+      .sidebar.collapsed { width:68px; min-width:68px; }
+
+      .sidebar-top {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 18px 16px 16px;
+        border-bottom: 1px solid var(--border2);
+        min-height: 64px;
+        flex-shrink: 0;
+      }
+      .logo-wrap { display:flex; align-items:center; gap:10px; overflow:hidden; }
+      .logo-icon {
+        width:36px; height:36px; border-radius:10px; flex-shrink:0;
+        background:linear-gradient(135deg,var(--p),var(--teal));
+        display:flex; align-items:center; justify-content:center;
+        color:#fff; font-size:18px; font-weight:700; letter-spacing:-1px;
+      }
+      .logo-text { font-size:17px; font-weight:700; color:var(--txt); white-space:nowrap; overflow:hidden; }
+      .logo-text span { color:var(--p); }
+      .logo-text-sub { font-size:10px; color:var(--txt3); font-weight:400; letter-spacing:.04em; }
+      .sidebar.collapsed .logo-wrap .logo-text-wrap { opacity:0; pointer-events:none; }
+
+      .hamburger {
+        background:none; border:none; cursor:pointer;
+        width:32px; height:32px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+        border-radius:8px; flex-shrink:0; transition:var(--transition);
+      }
+      .hamburger:hover { background:var(--border2); }
+      .hamburger span { display:block; width:18px; height:2px; background:var(--txt2); border-radius:2px; transition:var(--transition); }
+
+      /* nav section scrollable */
+      .nav-section { padding:10px 8px; overflow-y:auto; flex:1; overflow-x:hidden; }
+      .nav-section::-webkit-scrollbar { width:4px; }
+      .nav-section::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+      .nav-group-label {
+        font-size:10px; font-weight:700; letter-spacing:.1em; color:var(--txt3);
+        padding:10px 10px 4px; white-space:nowrap; overflow:hidden;
+        text-transform:uppercase; transition:var(--transition);
+      }
+      .sidebar.collapsed .nav-group-label { opacity:0; height:0; padding:0; overflow:hidden; }
+
+      /* Tooltip wrapper for collapsed nav */
+      .nav-item-wrap { position:relative; }
+      .nav-item {
+        display:flex; align-items:center; gap:12px;
+        padding:10px 10px; margin-bottom:2px;
+        border-radius:var(--radius2); cursor:pointer;
+        color:var(--txt2); font-size:14px; font-weight:500;
+        transition:var(--transition);
+        white-space:nowrap; overflow:hidden;
+        position:relative;
+      }
+      .nav-item:hover { background:var(--border2); color:var(--txt); }
+      .nav-item.active { background:var(--p3); color:var(--p); font-weight:600; }
+      .nav-item.active .nav-icon { color:var(--p); }
+      .nav-icon { font-size:17px; min-width:20px; text-align:center; flex-shrink:0; }
+      .nav-txt { transition:opacity .2s; white-space:nowrap; }
+      .sidebar.collapsed .nav-txt { opacity:0; pointer-events:none; }
+
+      /* Tooltip */
+      .nav-tooltip {
+        position:absolute; left:calc(100% + 12px); top:50%;
+        transform:translateY(-50%);
+        background:var(--txt); color:#fff;
+        font-size:12px; font-weight:600;
+        padding:5px 10px; border-radius:6px;
+        white-space:nowrap; pointer-events:none;
+        opacity:0; transition:opacity .15s;
+        z-index:9999;
+        box-shadow: 0 4px 12px rgba(0,0,0,.2);
+      }
+      .nav-tooltip::before {
+        content:''; position:absolute; right:100%; top:50%; transform:translateY(-50%);
+        border:5px solid transparent; border-right-color:var(--txt);
+      }
+      .sidebar.collapsed .nav-item-wrap:hover .nav-tooltip { opacity:1; }
+
+      .sidebar-bottom { padding:12px 8px; border-top:1px solid var(--border2); flex-shrink:0; }
+      .user-row {
+        display:flex; align-items:center; gap:10px; padding:10px;
+        border-radius:var(--radius2); cursor:pointer; transition:var(--transition); overflow:hidden;
+      }
+      .user-row:hover { background:var(--border2); }
+      .u-avatar {
+        width:34px; height:34px; border-radius:9px; flex-shrink:0;
+        background:linear-gradient(135deg,#ea580c,#fcd34d);
+        display:flex; align-items:center; justify-content:center;
+        color:#fff; font-weight:700; font-size:13px;
+      }
+      .u-info { overflow:hidden; }
+      .u-name { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .u-role { font-size:11px; color:var(--txt3); white-space:nowrap; }
+      .sidebar.collapsed .u-info { opacity:0; pointer-events:none; }
+
+      /* ── RESIZER ─────────────────────────────── */
+      .resizer {
+        position:fixed; top:0; left:var(--sidebar-w);
+        width:5px; height:100vh; cursor:col-resize; z-index:201;
+        transition:left .3s cubic-bezier(.4,0,.2,1);
+      }
+      .resizer:hover, .resizer.dragging { background:var(--p3); }
+
+      /* ── MAIN ────────────────────────────────── */
+      .main {
+        flex:1; margin-left:var(--sidebar-w);
+        transition:margin-left .3s cubic-bezier(.4,0,.2,1);
+        min-width:0; display:flex; flex-direction:column; height:100vh; overflow:hidden;
+      }
+      .main.collapsed { margin-left:68px; }
+
+      /* ── TOP BAR ────────────────────────────── */
+      .topbar {
+        display:flex; align-items:center; justify-content:space-between;
+        padding:0 28px; height:64px;
+        background:var(--card); border-bottom:1px solid var(--border);
+        flex-shrink:0; z-index:100;
+      }
+      .topbar-left h2 { font-size:19px; font-weight:700; }
+      .topbar-left p { font-size:13px; color:var(--txt2); }
+      .topbar-right { display:flex; align-items:center; gap:10px; }
+
+      /* Search wrap with dropdown */
+      .search-wrap { position:relative; }
+      .search-input {
+        padding:9px 14px 9px 36px; border:1px solid var(--border);
+        border-radius:var(--radius2); font-size:13px; font-family:inherit;
+        background:var(--bg); width:240px; transition:var(--transition);
+      }
+      .search-input:focus { outline:none; border-color:var(--p); background:#fff; box-shadow:0 0 0 3px rgba(79,70,229,.1); width:280px; }
+      .search-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--txt3); font-size:14px; }
+      .search-results {
+        position:absolute; top:calc(100% + 6px); left:0; right:0;
+        background:var(--card); border:1px solid var(--border);
+        border-radius:var(--radius); box-shadow:var(--shadow3);
+        z-index:500; display:none; max-height:280px; overflow-y:auto;
+      }
+      .search-results.open { display:block; }
+      .sr-item {
+        display:flex; align-items:center; gap:10px;
+        padding:10px 14px; cursor:pointer; transition:var(--transition);
+        border-bottom:1px solid var(--border2);
+      }
+      .sr-item:last-child { border-bottom:none; }
+      .sr-item:hover { background:var(--border2); }
+      .sr-emoji { font-size:20px; width:30px; text-align:center; }
+      .sr-title { font-size:13px; font-weight:600; }
+      .sr-meta { font-size:11px; color:var(--txt3); margin-top:1px; }
+      .sr-empty { padding:16px; text-align:center; color:var(--txt3); font-size:13px; }
+
+      .icon-btn {
+        width:38px; height:38px; border-radius:var(--radius2);
+        border:1px solid var(--border); background:var(--card);
+        cursor:pointer; display:flex; align-items:center; justify-content:center;
+        font-size:16px; position:relative; transition:var(--transition);
+      }
+      .icon-btn:hover { background:var(--bg); }
+      .notif-badge {
+        position:absolute; top:-3px; right:-3px;
+        width:16px; height:16px; background:var(--red); border-radius:50%;
+        color:#fff; font-size:9px; font-weight:700;
+        display:flex; align-items:center; justify-content:center;
+        border:2px solid var(--card);
+      }
+      .profile-chip {
+        display:flex; align-items:center; gap:8px;
+        padding:6px 12px 6px 8px;
+        border:1px solid var(--border); border-radius:var(--radius2);
+        background:var(--card); cursor:pointer; transition:var(--transition);
+      }
+      .profile-chip:hover { background:var(--bg); }
+      .chip-avatar {
+        width:28px; height:28px; border-radius:7px;
+        background:linear-gradient(135deg,#ea580c,#fcd34d);
+        display:flex; align-items:center; justify-content:center;
+        color:#fff; font-weight:700; font-size:11px;
+      }
+
+      /* ── PAGE SCROLL AREA ───────────────────── */
+      .pages-container { flex:1; overflow-y:auto; overflow-x:hidden; }
+      .pages-container::-webkit-scrollbar { width:6px; }
+      .pages-container::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+      /* ── PAGE CONTENT ───────────────────────── */
+      .page { display:none; padding:24px 28px; animation:fadeUp .25s ease; }
+      .page.active { display:block; }
+      @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+      /* ── STAT CARDS ────────────────────────── */
+      .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+      .stat-card {
+        background:var(--card); border:1px solid var(--border);
+        border-radius:var(--radius); padding:20px;
+        transition:var(--transition); cursor:default;
+      }
+      .stat-card:hover { box-shadow:var(--shadow2); transform:translateY(-2px); }
+      .sc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+      .sc-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+      .sc-badge { padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; display:inline-block; }
+      .sc-val { font-size:30px; font-weight:700; margin-bottom:2px; }
+      .sc-lbl { font-size:13px; color:var(--txt2); margin-bottom:4px; }
+
+      /* ── GRID ────────────────────────────────── */
+      .dash-grid { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:20px; }
+      .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+      .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+      .card-title { font-size:16px; font-weight:700; }
+      .pill-group { display:flex; gap:4px; }
+      .pill {
+        padding:5px 12px; border-radius:20px; font-size:12px; font-weight:500;
+        cursor:pointer; border:1px solid var(--border); background:none;
+        font-family:inherit; transition:var(--transition); color:var(--txt2);
+      }
+      .pill.active,.pill:hover { background:var(--p); color:#fff; border-color:var(--p); }
+
+      /* ── ENHANCED BAR CHART ──────────────────── */
+      .chart-wrapper {
+        position:relative; padding:0 0 0 40px;
+      }
+      .chart-grid-lines {
+        position:absolute; left:40px; right:0; top:0; bottom:28px;
+        display:flex; flex-direction:column; justify-content:space-between;
+        pointer-events:none;
+      }
+      .chart-grid-line {
+        width:100%; height:1px; background:var(--border2);
+        position:relative;
+      }
+      .chart-grid-line .grid-label {
+        position:absolute; left:-40px; top:-7px;
+        font-size:10px; color:var(--txt3); font-weight:500;
+        width:35px; text-align:right;
+      }
+      .bar-chart-wrap {
+        display:flex; align-items:flex-end; gap:8px;
+        height:180px; padding:0 6px;
+        border-left:2px solid var(--border); border-bottom:2px solid var(--border);
+        position:relative;
+      }
+      .bc { flex:1; display:flex; flex-direction:column; align-items:center; gap:0; position:relative; }
+      .bc-bars { display:flex; gap:3px; align-items:flex-end; width:100%; justify-content:center; }
+      .bc-bar {
+        flex:1; max-width:22px;
+        background:linear-gradient(180deg,var(--p2),var(--p));
+        border-radius:5px 5px 0 0;
+        transition:height .6s cubic-bezier(.4,0,.2,1);
+        cursor:pointer; position:relative; min-height:4px;
+      }
+      .bc-bar.alt { background:linear-gradient(180deg,var(--teal),#0f766e); }
+      .bc-bar:hover { opacity:.85; transform:scaleX(1.05); }
+      .bc-bar:hover .bc-tooltip { opacity:1; transform:translateX(-50%) translateY(0); }
+      .bc-tooltip {
+        position:absolute; bottom:calc(100% + 6px); left:50%;
+        transform:translateX(-50%) translateY(4px);
+        background:var(--txt); color:#fff;
+        font-size:11px; font-weight:600;
+        padding:4px 8px; border-radius:6px;
+        white-space:nowrap; pointer-events:none;
+        opacity:0; transition:all .15s;
+        z-index:10;
+      }
+      .bc-tooltip::after {
+        content:''; position:absolute; top:100%; left:50%; transform:translateX(-50%);
+        border:4px solid transparent; border-top-color:var(--txt);
+      }
+      .bc-lbl { font-size:10px; color:var(--txt3); font-weight:500; margin-top:6px; white-space:nowrap; }
+      .chart-legend { display:flex; gap:16px; margin-top:12px; }
+      .legend-item { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--txt3); }
+      .legend-dot { width:10px; height:10px; border-radius:3px; }
+
+      /* ── TO-DO CARD ─────────────────────────── */
+      .todo-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border2); }
+      .todo-item:last-child { border-bottom:none; }
+      .todo-cb {
+        width:20px; height:20px; border-radius:6px;
+        border:2px solid var(--border); cursor:pointer; flex-shrink:0;
+        display:flex; align-items:center; justify-content:center;
+        transition:var(--transition); background:#fff;
+        font-size:11px; color:transparent;
+      }
+      .todo-cb.done {
+        background:var(--p); border-color:var(--p);
+        color:#fff; font-size:12px; font-weight:700;
+      }
+      .todo-txt { flex:1; font-size:13px; transition:var(--transition); }
+      .todo-txt.done { text-decoration:line-through; color:var(--txt3); }
+      .todo-tag { font-size:10px; font-weight:700; padding:3px 8px; border-radius:20px; white-space:nowrap; }
+      .todo-add-row { display:flex; gap:8px; margin-top:12px; }
+      .todo-input {
+        flex:1; padding:9px 12px; border:1px solid var(--border);
+        border-radius:var(--radius2); font-size:13px; font-family:inherit;
+        transition:var(--transition);
+      }
+      .todo-input:focus { outline:none; border-color:var(--p); box-shadow:0 0 0 3px rgba(79,70,229,.1); }
+      .btn-sm {
+        padding:9px 16px; border-radius:var(--radius2); border:none;
+        background:var(--p); color:#fff; font-size:13px; font-weight:600;
+        cursor:pointer; font-family:inherit; transition:var(--transition); white-space:nowrap;
+      }
+      .btn-sm:hover { background:var(--p2); transform:translateY(-1px); box-shadow:var(--shadow2); }
+
+      /* ── LEADERBOARD ────────────────────────── */
+      .lb-head {
+        display:grid; grid-template-columns:40px 1fr 70px 70px;
+        gap:8px; padding:6px 10px;
+        font-size:11px; font-weight:600; color:var(--txt3);
+        text-transform:uppercase; letter-spacing:.05em;
+      }
+      .lb-row {
+        display:grid; grid-template-columns:40px 1fr 70px 70px;
+        gap:8px; padding:10px; border-radius:var(--radius2);
+        align-items:center; transition:var(--transition); cursor:default;
+      }
+      .lb-row:hover { background:var(--border2); }
+      .lb-row.me { background:var(--p3); }
+      .lb-rank { font-size:16px; text-align:center; }
+      .lb-user { display:flex; align-items:center; gap:9px; }
+      .lb-av { width:32px; height:32px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:12px; }
+      .lb-name { font-size:13px; font-weight:500; }
+      .lb-num { font-size:13px; font-weight:600; text-align:right; }
+
+      /* ── RECENT ACTIVITY ───────────────────── */
+      .act-item { display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px solid var(--border2); }
+      .act-item:last-child { border-bottom:none; }
+      .act-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+      .act-info { flex:1; }
+      .act-text { font-size:13px; line-height:1.4; }
+      .act-time { font-size:11px; color:var(--txt3); margin-top:2px; }
+
+      /* ── COURSES PAGE ─────────────────────── */
+      .courses-filter { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+      .filter-chip {
+        padding:7px 14px; border-radius:20px; border:1px solid var(--border);
+        background:var(--card); cursor:pointer; font-size:13px; font-weight:500;
+        font-family:inherit; transition:var(--transition); color:var(--txt2);
+      }
+      .filter-chip.active,.filter-chip:hover { background:var(--p); color:#fff; border-color:var(--p); }
+      .courses-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+      .course-card {
+        background:var(--card); border:1px solid var(--border);
+        border-radius:var(--radius); overflow:hidden; transition:var(--transition); cursor:pointer;
+      }
+      .course-card:hover { box-shadow:var(--shadow2); transform:translateY(-3px); }
+      .cc-thumb { height:140px; display:flex; align-items:center; justify-content:center; font-size:40px; position:relative; overflow:hidden; }
+      .cc-badge { position:absolute; top:10px; right:10px; padding:3px 9px; border-radius:20px; font-size:10px; font-weight:700; }
+      .cc-body { padding:14px; }
+      .cc-title { font-size:14px; font-weight:700; margin-bottom:6px; line-height:1.3; }
+      .cc-meta { display:flex; gap:12px; font-size:11px; color:var(--txt3); margin-bottom:10px; }
+      .progress-bar { width:100%; height:5px; background:var(--border2); border-radius:3px; overflow:hidden; margin-bottom:8px; }
+      .progress-fill { height:100%; background:linear-gradient(90deg,var(--p),var(--teal)); border-radius:3px; }
+      .cc-foot { display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border2); margin-top:4px; }
+      .cc-status { font-size:11px; font-weight:600; padding:3px 8px; border-radius:20px; }
+      .btn-xs { padding:6px 12px; border-radius:var(--radius2); border:none; background:var(--p); color:#fff; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:var(--transition); }
+      .btn-xs:hover { background:var(--p2); }
+      .btn-xs.outline { background:none; color:var(--p); border:1px solid var(--p); }
+      .btn-xs.outline:hover { background:var(--p3); }
+
+      /* ── TASK TRACKER ─────────────────────── */
+      .tracker-layout { display:grid; grid-template-columns:340px 1fr; gap:16px; }
+      .tracker-panel { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; }
+      .section-title { font-size:15px; font-weight:700; margin-bottom:14px; }
+      .task-list-wrap { display:flex; flex-direction:column; gap:10px; }
+      .task-item { border:1.5px solid var(--border); border-radius:var(--radius2); overflow:hidden; cursor:pointer; transition:var(--transition); }
+      .task-item:hover { border-color:var(--p); background:var(--p3); }
+      .task-item.active-task { border-color:var(--p); background:var(--p3); }
+      .task-header { display:flex; align-items:center; gap:10px; padding:12px 14px; }
+      .task-emoji { font-size:20px; }
+      .task-info { flex:1; min-width:0; }
+      .task-name { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .task-sub { font-size:11px; color:var(--txt3); }
+      .task-pct { font-size:13px; font-weight:700; color:var(--p); }
+      .task-prog { height:4px; background:var(--border2); margin:0 14px 12px; }
+      .task-prog-fill { height:100%; background:linear-gradient(90deg,var(--p),var(--teal)); border-radius:2px; }
+      .tracker-detail { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+      .detail-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+      .detail-course-name { font-size:18px; font-weight:700; }
+      .detail-meta { font-size:13px; color:var(--txt2); margin-top:2px; }
+      .status-chip { padding:5px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+
+      .h-timeline { position:relative; padding:30px 0 0; overflow-x:auto; margin-bottom:20px; }
+      .h-track { display:flex; align-items:center; min-width:max-content; padding:0 20px; }
+      .h-node { display:flex; flex-direction:column; align-items:center; position:relative; min-width:90px; }
+      .h-connector { flex:1; height:3px; background:var(--border); min-width:40px; }
+      .h-connector.done { background:linear-gradient(90deg,var(--green),var(--teal)); }
+      .h-circle { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; z-index:2; transition:var(--transition); }
+      .h-circle.done { background:var(--green); color:#fff; }
+      .h-circle.current { background:var(--p); color:#fff; box-shadow:0 0 0 6px rgba(79,70,229,.15); animation:pulse 2s infinite; }
+      .h-circle.upcoming { background:var(--border2); color:var(--txt3); border:2px solid var(--border); }
+      @keyframes pulse { 0%,100%{box-shadow:0 0 0 6px rgba(79,70,229,.15)} 50%{box-shadow:0 0 0 10px rgba(79,70,229,.06)} }
+      .h-lbl { font-size:11px; color:var(--txt2); margin-top:8px; text-align:center; line-height:1.3; white-space:nowrap; }
+      .h-date { font-size:10px; color:var(--txt3); margin-top:2px; }
+
+      .modules-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
+      .mod-card { border:1px solid var(--border); border-radius:var(--radius2); padding:14px; transition:var(--transition); cursor:pointer; }
+      .mod-card:hover { border-color:var(--p); background:var(--p3); }
+      .mod-card.done { border-color:var(--green2); background:var(--green2); }
+      .mod-card.current { border-color:var(--p); background:var(--p3); }
+      .mod-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+      .mod-num { font-size:10px; font-weight:600; color:var(--txt3); }
+      .mod-status-icon { font-size:14px; }
+      .mod-name { font-size:13px; font-weight:600; line-height:1.3; margin-bottom:4px; }
+      .mod-dur { font-size:11px; color:var(--txt3); }
+
+      .current-module-card { background:linear-gradient(135deg,var(--p),var(--p2)); border-radius:var(--radius); padding:20px; color:#fff; margin-bottom:16px; }
+      .cm-title { font-size:11px; font-weight:600; letter-spacing:.06em; opacity:.7; text-transform:uppercase; margin-bottom:6px; }
+      .cm-name { font-size:17px; font-weight:700; margin-bottom:10px; }
+      .cm-progress-wrap { background:rgba(255,255,255,.2); border-radius:4px; height:6px; margin-bottom:12px; }
+      .cm-progress-fill { height:100%; background:#fff; border-radius:4px; }
+      .cm-foot { display:flex; justify-content:space-between; align-items:center; }
+      .btn-white { padding:9px 18px; border-radius:var(--radius2); background:#fff; color:var(--p); border:none; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; transition:var(--transition); }
+      .btn-white:hover { background:rgba(255,255,255,.9); transform:scale(1.02); }
+      .btn-outline-white { padding:9px 18px; border-radius:var(--radius2); background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.4); font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; transition:var(--transition); }
+      .btn-outline-white:hover { background:rgba(255,255,255,.1); }
+
+      .add-tracker-card { background:var(--card); border:1.5px dashed var(--border); border-radius:var(--radius); padding:20px; margin-top:10px; }
+      .form-group { margin-bottom:14px; }
+      .form-label { font-size:12px; font-weight:600; color:var(--txt2); margin-bottom:6px; display:block; }
+      .form-input,.form-select { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:var(--radius2); font-size:13px; font-family:inherit; background:var(--bg); transition:var(--transition); }
+      .form-input:focus,.form-select:focus { outline:none; border-color:var(--p); background:#fff; box-shadow:0 0 0 3px rgba(79,70,229,.1); }
+      .days-row { display:flex; gap:6px; margin-bottom:14px; }
+      .day-btn { flex:1; padding:8px 4px; border:1.5px solid var(--border); border-radius:var(--radius2); background:none; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:var(--transition); }
+      .day-btn.sel,.day-btn:hover { background:var(--p); color:#fff; border-color:var(--p); }
+      .deadline-preview { padding:10px 14px; background:var(--p3); border-radius:var(--radius2); font-size:13px; color:var(--p); font-weight:500; margin-bottom:14px; display:none; }
+      .btn-full { width:100%; padding:11px; border-radius:var(--radius2); border:none; background:var(--p); color:#fff; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; transition:var(--transition); }
+      .btn-full:hover { background:var(--p2); box-shadow:var(--shadow2); }
+
+      /* ── ASSESSMENTS ─────────────────────── */
+      .assess-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+      .assess-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; transition:var(--transition); }
+      .assess-card:hover { box-shadow:var(--shadow2); transform:translateY(-2px); }
+      .ac-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+      .ac-icon { font-size:28px; }
+      .ac-title { font-size:15px; font-weight:700; margin-bottom:4px; }
+      .ac-sub { font-size:12px; color:var(--txt2); margin-bottom:12px; }
+      .ac-stats { display:flex; gap:16px; margin-bottom:14px; }
+      .ac-stat { font-size:12px; color:var(--txt3); }
+      .ac-stat span { font-weight:700; color:var(--txt); }
+
+      /* ── CHALLENGES ──────────────────────── */
+      .challenges-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+      .challenge-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; transition:var(--transition); cursor:pointer; }
+      .challenge-card:hover { box-shadow:var(--shadow2); transform:translateY(-2px); }
+      .chal-banner { height:100px; display:flex; align-items:center; justify-content:center; font-size:36px; }
+      .chal-body { padding:16px; }
+      .chal-title { font-size:14px; font-weight:700; margin-bottom:4px; }
+      .chal-sub { font-size:12px; color:var(--txt2); margin-bottom:10px; }
+      .chal-foot { display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border2); }
+
+      /* ── CERTIFICATIONS ────────────────── */
+      .certs-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+      .cert-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; transition:var(--transition); }
+      .cert-card:hover { box-shadow:var(--shadow2); transform:translateY(-2px); }
+      .cert-banner { height:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+      .cert-body { padding:16px; }
+      .cert-title { font-size:14px; font-weight:700; margin-bottom:4px; }
+      .cert-meta { font-size:12px; color:var(--txt2); margin-bottom:12px; }
+      .cert-actions { display:flex; gap:8px; }
+
+      /* ── SETTINGS PAGE ────────────────────── */
+      .settings-grid { display:grid; grid-template-columns:240px 1fr; gap:20px; }
+      .settings-nav { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+      .settings-nav-item {
+        display:flex; align-items:center; gap:10px;
+        padding:10px 12px; border-radius:var(--radius2);
+        cursor:pointer; font-size:13px; font-weight:500;
+        color:var(--txt2); transition:var(--transition); margin-bottom:2px;
+      }
+      .settings-nav-item:hover { background:var(--border2); color:var(--txt); }
+      .settings-nav-item.active { background:var(--p3); color:var(--p); font-weight:600; }
+      .settings-panel { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:28px; }
+      .settings-section { display:none; }
+      .settings-section.active { display:block; }
+      .settings-section-title { font-size:18px; font-weight:700; margin-bottom:4px; }
+      .settings-section-sub { font-size:13px; color:var(--txt2); margin-bottom:24px; }
+      .settings-row {
+        display:flex; align-items:center; justify-content:space-between;
+        padding:16px 0; border-bottom:1px solid var(--border2);
+      }
+      .settings-row:last-child { border-bottom:none; }
+      .settings-row-left .s-label { font-size:14px; font-weight:600; margin-bottom:2px; }
+      .settings-row-left .s-desc { font-size:12px; color:var(--txt2); }
+      /* Toggle switch */
+      .toggle-wrap { display:flex; align-items:center; gap:8px; }
+      .toggle {
+        position:relative; width:44px; height:24px;
+        background:var(--border); border-radius:12px; cursor:pointer;
+        transition:var(--transition); flex-shrink:0;
+      }
+      .toggle.on { background:var(--p); }
+      .toggle::after {
+        content:''; position:absolute; width:18px; height:18px; border-radius:50%;
+        background:#fff; top:3px; left:3px; transition:var(--transition);
+        box-shadow:0 1px 4px rgba(0,0,0,.2);
+      }
+      .toggle.on::after { left:23px; }
+      .settings-input {
+        padding:8px 12px; border:1px solid var(--border); border-radius:var(--radius2);
+        font-size:13px; font-family:inherit; background:var(--bg);
+        width:200px; transition:var(--transition);
+      }
+      .settings-input:focus { outline:none; border-color:var(--p); background:#fff; box-shadow:0 0 0 3px rgba(79,70,229,.1); }
+      .settings-select { padding:8px 12px; border:1px solid var(--border); border-radius:var(--radius2); font-size:13px; font-family:inherit; background:var(--bg); cursor:pointer; }
+      .avatar-big {
+        width:80px; height:80px; border-radius:20px;
+        background:linear-gradient(135deg,#ea580c,#fcd34d);
+        display:flex; align-items:center; justify-content:center;
+        color:#fff; font-weight:700; font-size:28px;
+        margin-bottom:16px;
+      }
+      .settings-btn {
+        padding:8px 18px; border-radius:var(--radius2); border:none;
+        background:var(--p); color:#fff; font-size:13px; font-weight:600;
+        cursor:pointer; font-family:inherit; transition:var(--transition);
+      }
+      .settings-btn:hover { background:var(--p2); box-shadow:var(--shadow2); }
+      .settings-btn.danger { background:var(--red); }
+      .settings-btn.danger:hover { background:#b91c1c; }
+      .settings-btn.outline { background:none; color:var(--p); border:1.5px solid var(--p); }
+      .settings-btn.outline:hover { background:var(--p3); }
+      .theme-options { display:flex; gap:10px; }
+      .theme-opt {
+        width:60px; height:44px; border-radius:10px; cursor:pointer;
+        border:2px solid var(--border); display:flex; align-items:center; justify-content:center;
+        font-size:18px; transition:var(--transition);
+      }
+      .theme-opt.selected { border-color:var(--p); background:var(--p3); }
+      .theme-opt:hover { border-color:var(--p); }
+      .color-swatches { display:flex; gap:8px; }
+      .color-swatch {
+        width:28px; height:28px; border-radius:50%; cursor:pointer;
+        border:2px solid transparent; transition:var(--transition);
+        position:relative;
+      }
+      .color-swatch.selected::after {
+        content:'✓'; position:absolute; inset:0;
+        display:flex; align-items:center; justify-content:center;
+        color:#fff; font-size:12px; font-weight:700;
+      }
+      .color-swatch:hover { transform:scale(1.1); }
+
+      /* ── HELP PAGE ────────────────────────── */
+      .help-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
+      .help-card {
+        background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+        padding:22px; text-align:center; cursor:pointer; transition:var(--transition);
+      }
+      .help-card:hover { box-shadow:var(--shadow2); transform:translateY(-2px); border-color:var(--p); }
+      .help-card-icon { font-size:32px; margin-bottom:10px; }
+      .help-card-title { font-size:14px; font-weight:700; margin-bottom:4px; }
+      .help-card-desc { font-size:12px; color:var(--txt2); }
+      .faq-item { border:1px solid var(--border); border-radius:var(--radius2); margin-bottom:8px; overflow:hidden; }
+      .faq-q {
+        padding:14px 16px; cursor:pointer; font-size:14px; font-weight:600;
+        display:flex; justify-content:space-between; align-items:center;
+        transition:var(--transition);
+      }
+      .faq-q:hover { background:var(--border2); }
+      .faq-q .faq-arrow { font-size:12px; transition:transform .2s; }
+      .faq-a { padding:0 16px; max-height:0; overflow:hidden; transition:max-height .3s ease, padding .3s; font-size:13px; color:var(--txt2); line-height:1.6; }
+      .faq-item.open .faq-a { max-height:200px; padding:0 16px 14px; }
+      .faq-item.open .faq-arrow { transform:rotate(180deg); }
+
+      /* ── NOTIFICATION PANEL ─────────────── */
+      .notif-panel {
+        position:fixed; top:64px; right:16px; width:320px;
+        background:var(--card); border:1px solid var(--border);
+        border-radius:var(--radius); box-shadow:var(--shadow3);
+        z-index:500; display:none; animation:dropDown .2s ease;
+      }
+      @keyframes dropDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+      .notif-panel.open { display:block; }
+      .notif-head { padding:14px 16px; border-bottom:1px solid var(--border2); display:flex; justify-content:space-between; align-items:center; }
+      .notif-item { padding:12px 16px; border-bottom:1px solid var(--border2); display:flex; gap:10px; cursor:pointer; transition:var(--transition); }
+      .notif-item:hover { background:var(--bg); }
+      .notif-item:last-child { border-bottom:none; }
+      .notif-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+      .notif-text { font-size:12px; line-height:1.4; }
+      .notif-time { font-size:10px; color:var(--txt3); margin-top:2px; }
+
+      /* ── MISC ────────────────────────────── */
+      .tag { padding:3px 8px; border-radius:20px; font-size:11px; font-weight:600; }
+      .divider { border:none; border-top:1px solid var(--border2); margin:14px 0; }
+      .empty-state { text-align:center; padding:32px 20px; color:var(--txt2); }
+      .empty-state .es-icon { font-size:36px; margin-bottom:8px; }
+      .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:600; display:none; align-items:center; justify-content:center; }
+      .modal-overlay.open { display:flex; }
+      .modal { background:var(--card); border-radius:var(--radius); padding:28px; width:480px; max-width:95vw; box-shadow:var(--shadow3); animation:fadeUp .2s ease; }
+      .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+      .modal-title { font-size:17px; font-weight:700; }
+      .close-btn { background:none; border:none; font-size:20px; cursor:pointer; color:var(--txt2); line-height:1; padding:2px 6px; }
+      .close-btn:hover { color:var(--txt); }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+
+      <!-- ═══ SIDEBAR ══════════════════════════════════════════════ -->
+      <nav class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <div class="logo-wrap">
+            <div class="logo-icon">L</div>
+            <div class="logo-text-wrap" style="overflow:hidden;">
+              <div class="logo-text"><span>Learn</span>Track</div>
+              <div class="logo-text-sub">Learning Platform</div>
+            </div>
+          </div>
+          <button class="hamburger" id="hamburgerBtn" title="Toggle sidebar">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-group-label">Main</div>
+
+          <div class="nav-item-wrap">
+            <div class="nav-item active" onclick="switchPage('overview',this)" title="Overview">
+              <span class="nav-icon">⊞</span><span class="nav-txt">Overview</span>
+            </div>
+            <div class="nav-tooltip">Overview</div>
+          </div>
+          <div class="nav-item-wrap">
+            <div class="nav-item" onclick="switchPage('courses',this)" title="Courses">
+              <span class="nav-icon">📚</span><span class="nav-txt">Courses</span>
+            </div>
+            <div class="nav-tooltip">Courses</div>
+          </div>
+          <div class="nav-item-wrap">
+            <div class="nav-item" onclick="switchPage('tracker',this)" title="Task Tracker">
+              <span class="nav-icon">🎯</span><span class="nav-txt">Task Tracker</span>
+            </div>
+            <div class="nav-tooltip">Task Tracker</div>
+          </div>
+
+          <div class="nav-group-label">Learning</div>
+
+          <div class="nav-item-wrap">
+            <div class="nav-item" onclick="switchPage('assessments',this)" title="Assessments">
+              <span class="nav-icon">📝</span><span class="nav-txt">Assessments</span>
+            </div>
+            <div class="nav-tooltip">Assessments</div>
+          </div>
+          <div class="nav-item-wrap">
+            <div class="nav-item" onclick="switchPage('challenges',this)" title="Challenges">
+              <span class="nav-icon">⚡</span><span class="nav-txt">Challenges</span>
+            </div>
+            <div class="nav-tooltip">Challenges</div>
+          </div>
+          <div class="nav-item-wrap">
+            <div class="nav-item" onclick="switchPage('certifications',this)" title="Certifications">
+              <span class="nav-icon">🏆</span><span class="nav-txt">Certifications</span>
+            </div>
+            <div class="nav-tooltip">Certifications</div>
+          </div>
+
+          <div class="nav-group-label">Settings</div>
+
+          <div class="nav-item-wrap">
+            <div class="nav-item" onclick="switchPage('settings',this)" title="Settings">
+              <span class="nav-icon">⚙️</span><span class="nav-txt">Settings</span>
+            </div>
+            <div class="nav-tooltip">Settings</div>
+          </div>
+          <div class="nav-item-wrap">
+            <div class="nav-item" onclick="switchPage('help',this)" title="Help & Support">
+              <span class="nav-icon">❓</span><span class="nav-txt">Help & Support</span>
+            </div>
+            <div class="nav-tooltip">Help & Support</div>
+          </div>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="nav-item-wrap">
+            <div class="user-row" onclick="switchPage('settings',document.querySelector('[onclick*=settings]'))">
+              <div class="u-avatar">SY</div>
+              <div class="u-info">
+                <div class="u-name">Shubham Yadre</div>
+                <div class="u-role">Pro Learner · 🔥 12 streak</div>
+              </div>
+            </div>
+            <div class="nav-tooltip" style="bottom:8px;top:auto;transform:none;">Profile</div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- ═══ RESIZER ═════════════════════════════════════════════ -->
+      <div class="resizer" id="resizer"></div>
+
+      <!-- ═══ MAIN ════════════════════════════════════════════════ -->
+      <div class="main" id="mainContent">
+        <!-- TOP BAR -->
+        <div class="topbar">
+          <div class="topbar-left">
+            <h2 id="pageTitle">Overview</h2>
+            <p id="pageSubtitle">Welcome back, Shubham 👋 Here's your learning snapshot</p>
+          </div>
+          <div class="topbar-right">
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input class="search-input" type="text" placeholder="Search courses, topics..." id="globalSearch" autocomplete="off"/>
+              <div class="search-results" id="searchResults"></div>
+            </div>
+            <div class="icon-btn" onclick="toggleNotif()" title="Notifications">
+              🔔<div class="notif-badge" id="notifBadge">3</div>
+            </div>
+            <div class="profile-chip" onclick="switchPage('settings',document.querySelector('[onclick*=settings]'))" title="Profile & Settings">
+              <div class="chip-avatar">SY</div>
+              <span style="font-size:13px;font-weight:600">Shubham</span>
+              <span style="font-size:10px;color:var(--txt3)">▾</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── SCROLLABLE PAGES AREA ─── -->
+        <div class="pages-container">
+
+          <!-- ─── OVERVIEW PAGE ─────────────────────────────── -->
+          <div class="page active" id="page-overview">
+            <div class="stats-row">
+              <div class="stat-card">
+                <div class="sc-top">
+                  <div><div class="sc-lbl">Total Enrolled</div><div class="sc-val">12</div></div>
+                  <div class="sc-icon" style="background:#eef2ff">📚</div>
+                </div>
+                <div class="sc-badge" style="background:#eef2ff;color:var(--p)">↑ 2 this month</div>
+              </div>
+              <div class="stat-card">
+                <div class="sc-top">
+                  <div><div class="sc-lbl">Completed</div><div class="sc-val">8</div></div>
+                  <div class="sc-icon" style="background:var(--green2)">✅</div>
+                </div>
+                <div class="sc-badge" style="background:var(--green2);color:var(--green)">↑ 3 this month</div>
+              </div>
+              <div class="stat-card">
+                <div class="sc-top">
+                  <div><div class="sc-lbl">In Progress</div><div class="sc-val">4</div></div>
+                  <div class="sc-icon" style="background:var(--yellow2)">⏳</div>
+                </div>
+                <div class="sc-badge" style="background:var(--yellow2);color:var(--yellow)">Active now</div>
+              </div>
+              <div class="stat-card">
+                <div class="sc-top">
+                  <div><div class="sc-lbl">Avg. Score</div><div class="sc-val">87%</div></div>
+                  <div class="sc-icon" style="background:var(--sky2)">📊</div>
+                </div>
+                <div class="sc-badge" style="background:var(--sky2);color:var(--sky)">↑ 4% vs last month</div>
+              </div>
+            </div>
+
+            <div class="dash-grid">
+              <!-- Enhanced Bar Chart -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">Hours Spent Learning</div>
+                    <div style="font-size:12px;color:var(--txt3);margin-top:2px;" id="chartSubtitle">Jan – Jun 2024 · Total: 157h</div>
+                  </div>
+                  <div class="pill-group">
+                    <button class="pill active" onclick="switchChartView(this,'monthly')">Monthly</button>
+                    <button class="pill" onclick="switchChartView(this,'weekly')">Weekly</button>
+                  </div>
+                </div>
+                <div class="chart-wrapper">
+                  <div class="chart-grid-lines" id="chartGridLines">
+                    <div class="chart-grid-line"><span class="grid-label">40h</span></div>
+                    <div class="chart-grid-line"><span class="grid-label">30h</span></div>
+                    <div class="chart-grid-line"><span class="grid-label">20h</span></div>
+                    <div class="chart-grid-line"><span class="grid-label">10h</span></div>
+                    <div class="chart-grid-line"><span class="grid-label">0</span></div>
+                  </div>
+                  <div class="bar-chart-wrap" id="barChart"></div>
+                </div>
+                <div class="chart-legend">
+                  <div class="legend-item"><div class="legend-dot" style="background:var(--p)"></div>Primary hours</div>
+                  <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>Secondary hours</div>
+                </div>
+              </div>
+
+              <!-- To-Do -->
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title">To-Do List</div>
+                  <span style="font-size:11px;color:var(--txt3)" id="todoCount">5 tasks</span>
+                </div>
+                <div id="todoList">
+                  <div class="todo-item">
+                    <div class="todo-cb done" onclick="toggleTodo(this)">✓</div>
+                    <div class="todo-txt done">Complete Module 6 quiz</div>
+                    <span class="todo-tag" style="background:var(--green2);color:var(--green)">Done</span>
+                  </div>
+                  <div class="todo-item">
+                    <div class="todo-cb" onclick="toggleTodo(this)"></div>
+                    <div class="todo-txt">Review React Hooks notes</div>
+                    <span class="todo-tag" style="background:var(--p3);color:var(--p)">Study</span>
+                  </div>
+                  <div class="todo-item">
+                    <div class="todo-cb" onclick="toggleTodo(this)"></div>
+                    <div class="todo-txt">Submit UI/UX assignment</div>
+                    <span class="todo-tag" style="background:var(--orange2);color:var(--orange)">Due</span>
+                  </div>
+                  <div class="todo-item">
+                    <div class="todo-cb" onclick="toggleTodo(this)"></div>
+                    <div class="todo-txt">Watch Node.js intro video</div>
+                    <span class="todo-tag" style="background:var(--sky2);color:var(--sky)">Later</span>
+                  </div>
+                  <div class="todo-item">
+                    <div class="todo-cb" onclick="toggleTodo(this)"></div>
+                    <div class="todo-txt">Join live session at 4pm</div>
+                    <span class="todo-tag" style="background:var(--yellow2);color:var(--yellow)">Today</span>
+                  </div>
+                </div>
+                <div class="todo-add-row">
+                  <input class="todo-input" type="text" placeholder="Add new task..." id="newTodoInput"/>
+                  <button class="btn-sm" onclick="addTodo()">Add</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Leaderboard + Activity -->
+            <div class="dash-grid">
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title">Leaderboard</div>
+                  <span class="tag" style="background:var(--p3);color:var(--p)">This Month</span>
+                </div>
+                <div>
+                  <div class="lb-head"><div>#</div><div>Student</div><div style="text-align:right">Courses</div><div style="text-align:right">Hours</div></div>
+                  <div class="lb-row">
+                    <div class="lb-rank">🥇</div>
+                    <div class="lb-user"><div class="lb-av" style="background:linear-gradient(135deg,var(--p),var(--teal))">CR</div><div><div class="lb-name">Charlie Rawal</div><div style="font-size:10px;color:var(--txt3)">Top Performer</div></div></div>
+                    <div class="lb-num">53</div><div class="lb-num">250h</div>
+                  </div>
+                  <div class="lb-row">
+                    <div class="lb-rank">🥈</div>
+                    <div class="lb-user"><div class="lb-av" style="background:linear-gradient(135deg,#ea580c,#fcd34d)">AA</div><div><div class="lb-name">Ariana Agarwal</div><div style="font-size:10px;color:var(--txt3)">Rising Star</div></div></div>
+                    <div class="lb-num">48</div><div class="lb-num">212h</div>
+                  </div>
+                  <div class="lb-row me">
+                    <div class="lb-rank">🥉</div>
+                    <div class="lb-user"><div class="lb-av" style="background:linear-gradient(135deg,var(--teal),var(--p))">SY</div><div><div class="lb-name">Shubham Yadre <span style="font-size:10px;color:var(--p)">(You)</span></div><div style="font-size:10px;color:var(--txt3)">Consistent Learner</div></div></div>
+                    <div class="lb-num">42</div><div class="lb-num">198h</div>
+                  </div>
+                  <div class="lb-row">
+                    <div class="lb-rank" style="font-size:12px;text-align:center;color:var(--txt3)">4</div>
+                    <div class="lb-user"><div class="lb-av" style="background:linear-gradient(135deg,#9333ea,#ec4899)">PR</div><div><div class="lb-name">Priya Reddy</div></div></div>
+                    <div class="lb-num">39</div><div class="lb-num">175h</div>
+                  </div>
+                  <div class="lb-row">
+                    <div class="lb-rank" style="font-size:12px;text-align:center;color:var(--txt3)">5</div>
+                    <div class="lb-user"><div class="lb-av" style="background:linear-gradient(135deg,#0284c7,#38bdf8)">MK</div><div><div class="lb-name">Mohan Kumar</div></div></div>
+                    <div class="lb-num">35</div><div class="lb-num">160h</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title">Recent Activity</div>
+                  <button class="btn-xs outline" onclick="showToast('Full activity log')">View All</button>
+                </div>
+                <div>
+                  <div class="act-item"><div class="act-dot" style="background:var(--green)"></div><div class="act-info"><div class="act-text">Completed <strong>Module 7: REST APIs</strong> in Full Stack Web Dev</div><div class="act-time">2 hours ago</div></div></div>
+                  <div class="act-item"><div class="act-dot" style="background:var(--p)"></div><div class="act-info"><div class="act-text">Started <strong>UI/UX Design Fundamentals</strong> — Module 3</div><div class="act-time">Yesterday at 6:30 PM</div></div></div>
+                  <div class="act-item"><div class="act-dot" style="background:var(--yellow)"></div><div class="act-info"><div class="act-text">Scored <strong>92%</strong> on JavaScript Advanced Quiz</div><div class="act-time">2 days ago</div></div></div>
+                  <div class="act-item"><div class="act-dot" style="background:var(--teal)"></div><div class="act-info"><div class="act-text">Earned certificate: <strong>React Foundations</strong></div><div class="act-time">Apr 8, 2024</div></div></div>
+                  <div class="act-item"><div class="act-dot" style="background:var(--orange)"></div><div class="act-info"><div class="act-text">Enrolled in <strong>Data Science with Python</strong></div><div class="act-time">Apr 5, 2024</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ─── COURSES PAGE ──────────────────────────────────── -->
+          <div class="page" id="page-courses">
+            <div class="courses-filter">
+              <button class="filter-chip active" onclick="filterCourses('all',this)">All Courses</button>
+              <button class="filter-chip" onclick="filterCourses('in-progress',this)">In Progress</button>
+              <button class="filter-chip" onclick="filterCourses('completed',this)">Completed</button>
+              <button class="filter-chip" onclick="filterCourses('not-started',this)">Not Started</button>
+              <button class="filter-chip" onclick="filterCourses('web',this)">Web Dev</button>
+              <button class="filter-chip" onclick="filterCourses('design',this)">Design</button>
+              <button class="filter-chip" onclick="filterCourses('data',this)">Data Science</button>
+            </div>
+            <div class="courses-grid" id="coursesGrid"></div>
+          </div>
+
+          <!-- ─── TASK TRACKER PAGE ─────────────────────────────── -->
+          <div class="page" id="page-tracker">
+            <div class="tracker-layout">
+              <div>
+                <div class="tracker-panel" style="margin-bottom:12px">
+                  <div class="section-title">Active Trackers</div>
+                  <div class="task-list-wrap" id="trackerList"></div>
+                </div>
+                <div class="add-tracker-card" id="addTrackerCard">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                    <div class="section-title" style="margin-bottom:0">+ Add New Tracker</div>
+                    <button class="btn-xs outline" onclick="toggleAddForm()">Expand</button>
+                  </div>
+                  <div id="addForm" style="display:none">
+                    <div class="form-group">
+                      <label class="form-label">Select Course</label>
+                      <select class="form-select" id="newTrackerCourse">
+                        <option value="">— Choose a course —</option>
+                        <option>Full Stack Web Development</option>
+                        <option>UI/UX Design Fundamentals</option>
+                        <option>Data Science with Python</option>
+                        <option>React & Next.js Mastery</option>
+                        <option>Node.js & Backend Dev</option>
+                        <option>DevOps & Cloud Basics</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Set Timeline</label>
+                      <div class="days-row">
+                        <button class="day-btn" onclick="selectTrackerDays(7,this)">7d</button>
+                        <button class="day-btn" onclick="selectTrackerDays(14,this)">14d</button>
+                        <button class="day-btn" onclick="selectTrackerDays(30,this)">30d</button>
+                        <button class="day-btn" onclick="selectTrackerDays(60,this)">60d</button>
+                        <button class="day-btn" onclick="selectTrackerDays(90,this)">90d</button>
+                      </div>
+                      <input class="form-input" type="number" placeholder="Or enter custom days..." id="customTrackerDays" oninput="customDaysInput(this)"/>
+                    </div>
+                    <div class="deadline-preview" id="newDeadlinePreview"></div>
+                    <button class="btn-full" onclick="addNewTracker()">Start Tracking</button>
+                  </div>
+                </div>
+              </div>
+              <div id="trackerDetail"></div>
+            </div>
+          </div>
+
+          <!-- ─── ASSESSMENTS PAGE ──────────────────────────────── -->
+          <div class="page" id="page-assessments">
+            <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+              <button class="filter-chip active" onclick="setActive(this)">All</button>
+              <button class="filter-chip" onclick="setActive(this)">Available</button>
+              <button class="filter-chip" onclick="setActive(this)">Completed</button>
+              <button class="filter-chip" onclick="setActive(this)">Upcoming</button>
+            </div>
+            <div class="assess-grid">
+              <div class="assess-card"><div class="ac-head"><span class="ac-icon">💻</span><span class="tag" style="background:var(--p3);color:var(--p)">Available</span></div><div class="ac-title">JavaScript Advanced</div><div class="ac-sub">Full Stack Web Development · Module 8</div><div class="ac-stats"><div class="ac-stat">Questions: <span>25</span></div><div class="ac-stat">Time: <span>45 min</span></div><div class="ac-stat">Pass: <span>75%</span></div></div><button class="btn-xs" style="width:100%" onclick="showToast('Assessment started — Good luck!')">Start Assessment</button></div>
+              <div class="assess-card"><div class="ac-head"><span class="ac-icon">🎨</span><span class="tag" style="background:var(--green2);color:var(--green)">Completed</span></div><div class="ac-title">Design Principles Quiz</div><div class="ac-sub">UI/UX Design Fundamentals · Module 4</div><div class="ac-stats"><div class="ac-stat">Score: <span>92%</span></div><div class="ac-stat">Time: <span>22 min</span></div><div class="ac-stat">Grade: <span>A</span></div></div><button class="btn-xs outline" style="width:100%" onclick="showToast('Viewing results')">View Results</button></div>
+              <div class="assess-card"><div class="ac-head"><span class="ac-icon">📊</span><span class="tag" style="background:var(--yellow2);color:var(--yellow)">Upcoming</span></div><div class="ac-title">Python Data Analysis</div><div class="ac-sub">Data Science with Python · Module 5</div><div class="ac-stats"><div class="ac-stat">Questions: <span>30</span></div><div class="ac-stat">Time: <span>60 min</span></div><div class="ac-stat">Opens: <span>Apr 18</span></div></div><button class="btn-xs" style="width:100%;background:var(--border);color:var(--txt2)" disabled>Not Yet Available</button></div>
+              <div class="assess-card"><div class="ac-head"><span class="ac-icon">⚛️</span><span class="tag" style="background:var(--green2);color:var(--green)">Completed</span></div><div class="ac-title">React Fundamentals</div><div class="ac-sub">React & Next.js Mastery · Module 3</div><div class="ac-stats"><div class="ac-stat">Score: <span>88%</span></div><div class="ac-stat">Time: <span>30 min</span></div><div class="ac-stat">Grade: <span>B+</span></div></div><button class="btn-xs outline" style="width:100%" onclick="showToast('Viewing results')">View Results</button></div>
+              <div class="assess-card"><div class="ac-head"><span class="ac-icon">🗄️</span><span class="tag" style="background:var(--p3);color:var(--p)">Available</span></div><div class="ac-title">Database Design</div><div class="ac-sub">Full Stack Web Development · Module 10</div><div class="ac-stats"><div class="ac-stat">Questions: <span>20</span></div><div class="ac-stat">Time: <span>35 min</span></div><div class="ac-stat">Pass: <span>70%</span></div></div><button class="btn-xs" style="width:100%" onclick="showToast('Assessment started — Good luck!')">Start Assessment</button></div>
+              <div class="assess-card"><div class="ac-head"><span class="ac-icon">☁️</span><span class="tag" style="background:var(--sky2);color:var(--sky)">Locked</span></div><div class="ac-title">Cloud Deployment</div><div class="ac-sub">DevOps & Cloud Basics · Module 6</div><div class="ac-stats"><div class="ac-stat">Questions: <span>28</span></div><div class="ac-stat">Time: <span>50 min</span></div><div class="ac-stat">Req: <span>Module 5</span></div></div><button class="btn-xs" style="width:100%;background:var(--border);color:var(--txt2)" onclick="showToast('Complete Module 5 first')">Complete Module 5 First</button></div>
+            </div>
+          </div>
+
+          <!-- ─── CHALLENGES PAGE ───────────────────────────────── -->
+          <div class="page" id="page-challenges">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;">
+              <div class="stat-card"><div class="sc-lbl">Active Challenges</div><div class="sc-val" style="color:var(--p)">3</div></div>
+              <div class="stat-card"><div class="sc-lbl">Completed</div><div class="sc-val" style="color:var(--green)">7</div></div>
+              <div class="stat-card"><div class="sc-lbl">Current Streak</div><div class="sc-val" style="color:var(--orange)">🔥 12 days</div></div>
+            </div>
+            <div class="challenges-grid">
+              <div class="challenge-card"><div class="chal-banner" style="background:linear-gradient(135deg,var(--p),var(--teal))">⚡</div><div class="chal-body"><div class="chal-title">7-Day Code Sprint</div><div class="chal-sub">Complete one coding module per day for 7 days straight.</div><div class="progress-bar"><div class="progress-fill" style="width:57%"></div></div><div style="font-size:11px;color:var(--txt3);margin-bottom:8px">4 / 7 days completed</div><div class="chal-foot"><span class="tag" style="background:var(--p3);color:var(--p)">In Progress</span><button class="btn-xs" onclick="showToast('Challenge progress updated!')">Log Today</button></div></div></div>
+              <div class="challenge-card"><div class="chal-banner" style="background:linear-gradient(135deg,var(--orange),var(--yellow))">🎨</div><div class="chal-body"><div class="chal-title">Design a Landing Page</div><div class="chal-sub">Create a full landing page mockup using Figma or any tool.</div><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><div style="font-size:11px;color:var(--txt3);margin-bottom:8px">Completed!</div><div class="chal-foot"><span class="tag" style="background:var(--green2);color:var(--green)">Completed ✓</span><button class="btn-xs outline" onclick="showToast('Viewing submission')">View Work</button></div></div></div>
+              <div class="challenge-card"><div class="chal-banner" style="background:linear-gradient(135deg,var(--teal),#0284c7)">📊</div><div class="chal-body"><div class="chal-title">30-Day Data Challenge</div><div class="chal-sub">Solve one data science problem every day for 30 days.</div><div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div><div style="font-size:11px;color:var(--txt3);margin-bottom:8px">6 / 30 days completed</div><div class="chal-foot"><span class="tag" style="background:var(--p3);color:var(--p)">In Progress</span><button class="btn-xs" onclick="showToast('Daily task logged!')">Log Today</button></div></div></div>
+              <div class="challenge-card"><div class="chal-banner" style="background:linear-gradient(135deg,#9333ea,#ec4899)">🤖</div><div class="chal-body"><div class="chal-title">Build an AI App</div><div class="chal-sub">Use any AI API to build a simple working app in 2 weeks.</div><div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div><div style="font-size:11px;color:var(--txt3);margin-bottom:8px">Not started yet</div><div class="chal-foot"><span class="tag" style="background:var(--border2);color:var(--txt3)">New</span><button class="btn-xs" onclick="showToast('Challenge accepted!')">Accept</button></div></div></div>
+              <div class="challenge-card"><div class="chal-banner" style="background:linear-gradient(135deg,var(--green),var(--teal))">🌐</div><div class="chal-body"><div class="chal-title">Open Source Contribution</div><div class="chal-sub">Make at least 3 pull requests to any open source project.</div><div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div><div style="font-size:11px;color:var(--txt3);margin-bottom:8px">2 / 3 PRs merged</div><div class="chal-foot"><span class="tag" style="background:var(--p3);color:var(--p)">In Progress</span><button class="btn-xs" onclick="showToast('PR logged!')">Log PR</button></div></div></div>
+              <div class="challenge-card"><div class="chal-banner" style="background:linear-gradient(135deg,var(--sky),#0ea5e9)">📝</div><div class="chal-body"><div class="chal-title">Write 5 Tech Articles</div><div class="chal-sub">Publish 5 articles on any tech blog or platform.</div><div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div><div style="font-size:11px;color:var(--txt3);margin-bottom:8px">2 / 5 published</div><div class="chal-foot"><span class="tag" style="background:var(--p3);color:var(--p)">In Progress</span><button class="btn-xs" onclick="showToast('Article logged!')">Log Article</button></div></div></div>
+            </div>
+          </div>
+
+          <!-- ─── CERTIFICATIONS PAGE ──────────────────────────── -->
+          <div class="page" id="page-certifications">
+            <div class="certs-grid">
+              <div class="cert-card"><div class="cert-banner" style="background:linear-gradient(135deg,var(--p),var(--teal))"><div style="font-size:40px">🏆</div><div style="font-size:14px;font-weight:700;color:#fff">Certificate of Completion</div></div><div class="cert-body"><div class="cert-title">Full Stack Web Development</div><div class="cert-meta">✓ Completed: Apr 8, 2024 · Issued by LearnTrack Academy</div><div class="cert-actions"><button class="btn-xs" style="flex:1" onclick="showToast('Certificate downloaded!')">📥 Download</button><button class="btn-xs outline" style="flex:1" onclick="showToast('Share link copied!')">🔗 Share</button></div></div></div>
+              <div class="cert-card"><div class="cert-banner" style="background:linear-gradient(135deg,var(--orange),var(--yellow))"><div style="font-size:40px">🏆</div><div style="font-size:14px;font-weight:700;color:#fff">Certificate of Completion</div></div><div class="cert-body"><div class="cert-title">UI/UX Design Fundamentals</div><div class="cert-meta">✓ Completed: Mar 22, 2024 · Issued by LearnTrack Academy</div><div class="cert-actions"><button class="btn-xs" style="flex:1" onclick="showToast('Certificate downloaded!')">📥 Download</button><button class="btn-xs outline" style="flex:1" onclick="showToast('Share link copied!')">🔗 Share</button></div></div></div>
+              <div class="cert-card"><div class="cert-banner" style="background:linear-gradient(135deg,var(--teal),#0284c7)"><div style="font-size:40px">🏆</div><div style="font-size:14px;font-weight:700;color:#fff">Certificate of Completion</div></div><div class="cert-body"><div class="cert-title">React Foundations</div><div class="cert-meta">✓ Completed: Feb 14, 2024 · Issued by LearnTrack Academy</div><div class="cert-actions"><button class="btn-xs" style="flex:1" onclick="showToast('Certificate downloaded!')">📥 Download</button><button class="btn-xs outline" style="flex:1" onclick="showToast('Share link copied!')">🔗 Share</button></div></div></div>
+              <div class="cert-card" style="border-style:dashed"><div class="cert-banner" style="background:var(--border2)"><div style="font-size:40px">🎯</div><div style="font-size:13px;font-weight:600;color:var(--txt3)">Complete a course to earn</div></div><div class="cert-body"><div class="cert-title" style="color:var(--txt2)">Your Next Certificate</div><div class="cert-meta">Finish any enrolled course to unlock a certificate</div><button class="btn-xs" style="width:100%" onclick="switchPage('courses',document.querySelector('[onclick*=courses]'))">Browse Courses</button></div></div>
+            </div>
+          </div>
+
+          <!-- ─── SETTINGS PAGE ─────────────────────────────────── -->
+          <div class="page" id="page-settings">
+            <div class="settings-grid">
+              <!-- Settings Nav -->
+              <div class="settings-nav">
+                <div style="font-size:11px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;padding:4px 8px 10px">Settings</div>
+                <div class="settings-nav-item active" onclick="switchSettingsTab('profile',this)">👤 Profile</div>
+                <div class="settings-nav-item" onclick="switchSettingsTab('appearance',this)">🎨 Appearance</div>
+                <div class="settings-nav-item" onclick="switchSettingsTab('notifications',this)">🔔 Notifications</div>
+                <div class="settings-nav-item" onclick="switchSettingsTab('privacy',this)">🔒 Privacy & Security</div>
+                <div class="settings-nav-item" onclick="switchSettingsTab('learning',this)">📚 Learning Preferences</div>
+                <div class="settings-nav-item" onclick="switchSettingsTab('account',this)">⚙️ Account</div>
+              </div>
+
+              <!-- Settings Panel -->
+              <div class="settings-panel">
+
+                <!-- Profile -->
+                <div class="settings-section active" id="settings-profile">
+                  <div class="settings-section-title">Profile</div>
+                  <div class="settings-section-sub">Manage your personal information and public profile.</div>
+                  <div class="avatar-big">SY</div>
+                  <div style="display:flex;gap:10px;margin-bottom:24px">
+                    <button class="settings-btn" onclick="showToast('Upload photo feature coming soon')">Change Photo</button>
+                    <button class="settings-btn outline" onclick="showToast('Photo removed')">Remove</button>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Full Name</div><div class="s-desc">Your display name across the platform</div></div>
+                    <input class="settings-input" type="text" value="Shubham Yadre"/>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Email Address</div><div class="s-desc">Used for login and notifications</div></div>
+                    <input class="settings-input" type="email" value="shubham@example.com"/>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Role / Title</div><div class="s-desc">Shown on your profile card</div></div>
+                    <input class="settings-input" type="text" value="Pro Learner"/>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Bio</div><div class="s-desc">A short intro about yourself</div></div>
+                    <input class="settings-input" type="text" placeholder="Full-stack dev in progress..."/>
+                  </div>
+                  <div style="margin-top:20px">
+                    <button class="settings-btn" onclick="showToast('Profile saved successfully! ✓')">Save Changes</button>
+                  </div>
+                </div>
+
+                <!-- Appearance -->
+                <div class="settings-section" id="settings-appearance">
+                  <div class="settings-section-title">Appearance</div>
+                  <div class="settings-section-sub">Customize the look and feel of your dashboard.</div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Theme</div><div class="s-desc">Choose your preferred color mode</div></div>
+                    <div class="theme-options">
+                      <div class="theme-opt selected" onclick="selectTheme(this,'light')" title="Light">☀️</div>
+                      <div class="theme-opt" onclick="selectTheme(this,'dark')" title="Dark">🌙</div>
+                      <div class="theme-opt" onclick="selectTheme(this,'system')" title="System">💻</div>
+                    </div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Accent Color</div><div class="s-desc">Primary color used throughout the UI</div></div>
+                    <div class="color-swatches">
+                      <div class="color-swatch selected" style="background:#4f46e5" onclick="selectColor(this,'#4f46e5')" title="Indigo"></div>
+                      <div class="color-swatch" style="background:#0d9488" onclick="selectColor(this,'#0d9488')" title="Teal"></div>
+                      <div class="color-swatch" style="background:#ea580c" onclick="selectColor(this,'#ea580c')" title="Orange"></div>
+                      <div class="color-swatch" style="background:#9333ea" onclick="selectColor(this,'#9333ea')" title="Purple"></div>
+                      <div class="color-swatch" style="background:#0284c7" onclick="selectColor(this,'#0284c7')" title="Blue"></div>
+                      <div class="color-swatch" style="background:#16a34a" onclick="selectColor(this,'#16a34a')" title="Green"></div>
+                    </div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Font Size</div><div class="s-desc">Adjust text size for readability</div></div>
+                    <select class="settings-select" onchange="showToast('Font size updated')">
+                      <option>Small (13px)</option><option selected>Default (14px)</option><option>Large (16px)</option>
+                    </select>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Compact Mode</div><div class="s-desc">Reduce spacing for more content visibility</div></div>
+                    <div class="toggle-wrap"><div class="toggle" onclick="toggleSwitch(this)" title="Toggle compact mode"></div></div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Sidebar Default</div><div class="s-desc">Show sidebar expanded or collapsed on load</div></div>
+                    <select class="settings-select" onchange="showToast('Sidebar preference saved')">
+                      <option selected>Expanded</option><option>Collapsed</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Notifications -->
+                <div class="settings-section" id="settings-notifications">
+                  <div class="settings-section-title">Notifications</div>
+                  <div class="settings-section-sub">Control how and when you receive updates.</div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Email Notifications</div><div class="s-desc">Receive course updates and announcements by email</div></div>
+                    <div class="toggle-wrap"><div class="toggle on" onclick="toggleSwitch(this)"></div></div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Push Notifications</div><div class="s-desc">Browser push alerts for reminders</div></div>
+                    <div class="toggle-wrap"><div class="toggle on" onclick="toggleSwitch(this)"></div></div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Deadline Reminders</div><div class="s-desc">Get notified 24h before a task deadline</div></div>
+                    <div class="toggle-wrap"><div class="toggle on" onclick="toggleSwitch(this)"></div></div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Weekly Progress Digest</div><div class="s-desc">Summary email every Monday morning</div></div>
+                    <div class="toggle-wrap"><div class="toggle" onclick="toggleSwitch(this)"></div></div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Leaderboard Updates</div><div class="s-desc">Notify when your rank changes</div></div>
+                    <div class="toggle-wrap"><div class="toggle" onclick="toggleSwitch(this)"></div></div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">New Course Alerts</div><div class="s-desc">Be first to know when new courses are added</div></div>
+                    <div class="toggle-wrap"><div class="toggle on" onclick="toggleSwitch(this)"></div></div>
+                  </div>
+                </div>
+
+                <!-- Privacy -->
+                <div class="settings-section" id="settings-privacy">
+                  <div class="settings-section-title">Privacy & Security</div>
+                  <div class="settings-section-sub">Manage your security settings and data preferences.</div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Change Password</div><div class="s-desc">Last changed 30 days ago</div></div>
+                    <button class="settings-btn outline" onclick="showToast('Password change email sent!')">Change Password</button>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Two-Factor Authentication</div><div class="s-desc">Add an extra layer of security to your account</div></div>
+                    <div class="toggle-wrap"><div class="toggle" onclick="toggleSwitch(this)"></div><span style="font-size:12px;color:var(--txt3)">Off</span></div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Profile Visibility</div><div class="s-desc">Who can see your profile on the leaderboard</div></div>
+                    <select class="settings-select" onchange="showToast('Visibility updated')">
+                      <option selected>Everyone</option><option>Learners Only</option><option>Private</option>
+                    </select>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Show in Leaderboard</div><div class="s-desc">Allow your name to appear in leaderboard rankings</div></div>
+                    <div class="toggle-wrap"><div class="toggle on" onclick="toggleSwitch(this)"></div></div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Active Sessions</div><div class="s-desc">Manage devices currently logged into your account</div></div>
+                    <button class="settings-btn outline" onclick="showToast('1 active session — this device')">View Sessions</button>
+                  </div>
+                </div>
+
+                <!-- Learning -->
+                <div class="settings-section" id="settings-learning">
+                  <div class="settings-section-title">Learning Preferences</div>
+                  <div class="settings-section-sub">Customise your learning experience.</div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Daily Learning Goal</div><div class="s-desc">Target hours per day</div></div>
+                    <select class="settings-select" onchange="showToast('Daily goal updated')">
+                      <option>30 minutes</option><option>1 hour</option><option selected>2 hours</option><option>3 hours</option><option>4+ hours</option>
+                    </select>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Preferred Categories</div><div class="s-desc">Focus areas for course recommendations</div></div>
+                    <select class="settings-select" onchange="showToast('Preference saved')">
+                      <option selected>Web Development</option><option>Data Science</option><option>Design</option><option>All</option>
+                    </select>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Autoplay Next Module</div><div class="s-desc">Automatically start next module on completion</div></div>
+                    <div class="toggle-wrap"><div class="toggle on" onclick="toggleSwitch(this)"></div></div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Show Progress Animations</div><div class="s-desc">Animate progress bars and counters</div></div>
+                    <div class="toggle-wrap"><div class="toggle on" onclick="toggleSwitch(this)"></div></div>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Certificate Auto-Download</div><div class="s-desc">Download certificate automatically on course completion</div></div>
+                    <div class="toggle-wrap"><div class="toggle" onclick="toggleSwitch(this)"></div></div>
+                  </div>
+                </div>
+
+                <!-- Account -->
+                <div class="settings-section" id="settings-account">
+                  <div class="settings-section-title">Account</div>
+                  <div class="settings-section-sub">Manage your subscription and account actions.</div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Current Plan</div><div class="s-desc">You're on the Pro plan — renews May 1, 2025</div></div>
+                    <button class="settings-btn outline" onclick="showToast('Opening billing portal...')">Manage Plan</button>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Export My Data</div><div class="s-desc">Download all your learning data as JSON</div></div>
+                    <button class="settings-btn outline" onclick="showToast('Data export initiated — check your email')">Export Data</button>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Sign Out</div><div class="s-desc">Sign out of your current session</div></div>
+                    <button class="settings-btn" style="background:var(--txt2)" onclick="showToast('Signed out successfully')">Sign Out</button>
+                  </div>
+                  <div class="settings-row">
+                    <div class="settings-row-left"><div class="s-label">Delete Account</div><div class="s-desc" style="color:var(--red)">This will permanently delete all your data</div></div>
+                    <button class="settings-btn danger" onclick="showToast('Please contact support to delete your account')">Delete Account</button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- ─── HELP PAGE ─────────────────────────────────────── -->
+          <div class="page" id="page-help">
+            <div style="max-width:860px">
+              <div style="margin-bottom:24px">
+                <div style="font-size:22px;font-weight:700;margin-bottom:6px">How can we help you? 👋</div>
+                <div style="font-size:14px;color:var(--txt2)">Browse help topics or search for answers to your questions.</div>
+              </div>
+
+              <!-- Search help -->
+              <div style="position:relative;margin-bottom:28px">
+                <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px">🔍</span>
+                <input type="text" placeholder="Search help articles..." style="width:100%;padding:13px 16px 13px 44px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:inherit;background:var(--card)" oninput="showToast('Searching: '+this.value)" />
+              </div>
+
+              <!-- Quick links -->
+              <div class="help-grid">
+                <div class="help-card" onclick="showToast('Opening Getting Started guide...')">
+                  <div class="help-card-icon">🚀</div>
+                  <div class="help-card-title">Getting Started</div>
+                  <div class="help-card-desc">Learn how to set up your profile and enrol in your first course</div>
+                </div>
+                <div class="help-card" onclick="showToast('Opening Course Help...')">
+                  <div class="help-card-icon">📚</div>
+                  <div class="help-card-title">Course Help</div>
+                  <div class="help-card-desc">How to enrol, track progress, and complete courses</div>
+                </div>
+                <div class="help-card" onclick="showToast('Opening Certificates Help...')">
+                  <div class="help-card-icon">🏆</div>
+                  <div class="help-card-title">Certificates</div>
+                  <div class="help-card-desc">Download, verify, and share your earned certificates</div>
+                </div>
+                <div class="help-card" onclick="showToast('Opening Billing Help...')">
+                  <div class="help-card-icon">💳</div>
+                  <div class="help-card-title">Billing & Plans</div>
+                  <div class="help-card-desc">Subscription management, invoices, and plan upgrades</div>
+                </div>
+                <div class="help-card" onclick="showToast('Opening Account Help...')">
+                  <div class="help-card-icon">🔒</div>
+                  <div class="help-card-title">Account & Security</div>
+                  <div class="help-card-desc">Password reset, 2FA setup, and session management</div>
+                </div>
+                <div class="help-card" onclick="showToast('Opening Live Chat...')">
+                  <div class="help-card-icon">💬</div>
+                  <div class="help-card-title">Live Support</div>
+                  <div class="help-card-desc">Chat with our support team — available Mon–Fri 9am–6pm</div>
+                </div>
+              </div>
+
+              <!-- FAQ -->
+              <div style="font-size:16px;font-weight:700;margin-bottom:14px">Frequently Asked Questions</div>
+              <div id="faqList">
+                <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I enrol in a course? <span class="faq-arrow">▾</span></div><div class="faq-a">Go to the Courses page, browse the available courses, and click the Enrol button on any course card. A confirmation dialog will appear — click Confirm Enrollment to get started.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I download my certificate? <span class="faq-arrow">▾</span></div><div class="faq-a">After completing all modules in a course, head to the Certifications page. Your certificate will appear there with a Download button. Click it to save the PDF to your device.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What happens if I miss an assessment deadline? <span class="faq-arrow">▾</span></div><div class="faq-a">Assessments marked as Upcoming become available on their scheduled date. If you miss a window, contact support and we can arrange a retake depending on your plan.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How are streak days counted? <span class="faq-arrow">▾</span></div><div class="faq-a">A streak day is counted each calendar day you complete at least one module or log a challenge. Streaks reset if you miss a full day without any activity.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can I change my enrolled courses? <span class="faq-arrow">▾</span></div><div class="faq-a">Yes! You can unenrol from a course via the Task Tracker page by clicking Remove on your tracker. You can re-enrol at any time from the Courses page.</div></div>
+                <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I contact support? <span class="faq-arrow">▾</span></div><div class="faq-a">You can reach us via Live Support chat (Mon–Fri 9am–6pm), or email us at support@learntrack.io. We typically respond within 24 hours.</div></div>
+              </div>
+
+              <div style="margin-top:28px;padding:20px;background:var(--p3);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                  <div style="font-size:14px;font-weight:700;color:var(--p)">Still need help?</div>
+                  <div style="font-size:13px;color:var(--txt2);margin-top:2px">Our support team is ready to assist you</div>
+                </div>
+                <button class="settings-btn" onclick="showToast('Opening support ticket...')">📧 Contact Support</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <!-- /pages-container -->
+      </div>
+      <!-- /main -->
+    </div>
+
+    <!-- ── NOTIFICATION PANEL ────────────────────────────────── -->
+    <div class="notif-panel" id="notifPanel">
+      <div class="notif-head">
+        <div style="font-size:14px;font-weight:700">Notifications</div>
+        <button class="btn-xs outline" onclick="markAllRead()">Mark all read</button>
+      </div>
+      <div class="notif-item" onclick="showToast('Viewing: New module in Full Stack Web Dev')">
+        <div class="notif-dot" style="background:var(--p)"></div>
+        <div><div class="notif-text"><strong>New module available</strong> in Full Stack Web Dev</div><div class="notif-time">2 hours ago</div></div>
+      </div>
+      <div class="notif-item" onclick="showToast('Viewing: UI/UX Wireframes deadline')">
+        <div class="notif-dot" style="background:var(--orange)"></div>
+        <div><div class="notif-text">Assignment due tomorrow: <strong>UI/UX Wireframes</strong></div><div class="notif-time">5 hours ago</div></div>
+      </div>
+      <div class="notif-item" onclick="showToast('Viewing: Quiz result')">
+        <div class="notif-dot" style="background:var(--green)"></div>
+        <div><div class="notif-text">You scored <strong>92%</strong> on your last quiz 🎉</div><div class="notif-time">Yesterday</div></div>
+      </div>
+    </div>
+
+    <!-- ── TOAST ─────────────────────────────────────────────── -->
+    <div id="toast" style="position:fixed;bottom:24px;right:24px;background:var(--txt);color:#fff;padding:12px 20px;border-radius:var(--radius2);font-size:13px;font-weight:500;opacity:0;transition:opacity .3s,transform .3s;z-index:9999;pointer-events:none;max-width:300px;transform:translateY(8px);display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)"></div>
+
+    <!-- ── ENROLL MODAL ──────────────────────────────────────── -->
+    <div class="modal-overlay" id="enrollModal">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title" id="enrollModalTitle">Enroll in Course</div>
+          <button class="close-btn" onclick="closeModal('enrollModal')">×</button>
+        </div>
+        <p style="font-size:14px;color:var(--txt2);margin-bottom:18px" id="enrollModalDesc">You're about to enroll in this course.</p>
+        <div style="display:flex;gap:10px">
+          <button class="btn-full" onclick="confirmEnroll()">Confirm Enrollment</button>
+          <button class="btn-full" style="background:none;color:var(--txt);border:1px solid var(--border)" onclick="closeModal('enrollModal')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ═══════════════════════════════════════════════════════════
+      //  DATA
+      // ═══════════════════════════════════════════════════════════
+      const COURSES = [
+        { id:1, title:"Full Stack Web Development", emoji:"💻", gradient:"linear-gradient(135deg,#4F46E5,#0D9488)", hours:45, modules:12, progress:73, status:"in-progress", tag:"web", enrolled:true },
+        { id:2, title:"UI/UX Design Fundamentals", emoji:"🎨", gradient:"linear-gradient(135deg,#EA580C,#FCD34D)", hours:32, modules:8, progress:100, status:"completed", tag:"design", enrolled:true },
+        { id:3, title:"Data Science with Python", emoji:"📊", gradient:"linear-gradient(135deg,#0D9488,#0284C7)", hours:56, modules:14, progress:38, status:"in-progress", tag:"data", enrolled:true },
+        { id:4, title:"React & Next.js Mastery", emoji:"⚛️", gradient:"linear-gradient(135deg,#0EA5E9,#6366F1)", hours:40, modules:10, progress:0, status:"not-started", tag:"web", enrolled:false },
+        { id:5, title:"Node.js & Backend Dev", emoji:"🗄️", gradient:"linear-gradient(135deg,#16A34A,#0D9488)", hours:38, modules:9, progress:0, status:"not-started", tag:"web", enrolled:false },
+        { id:6, title:"Machine Learning Basics", emoji:"🤖", gradient:"linear-gradient(135deg,#9333EA,#EC4899)", hours:60, modules:15, progress:15, status:"in-progress", tag:"data", enrolled:true },
+        { id:7, title:"Figma UI Design", emoji:"✏️", gradient:"linear-gradient(135deg,#F97316,#EC4899)", hours:24, modules:6, progress:100, status:"completed", tag:"design", enrolled:true },
+        { id:8, title:"DevOps & Cloud Basics", emoji:"☁️", gradient:"linear-gradient(135deg,#0284C7,#38BDF8)", hours:44, modules:11, progress:0, status:"not-started", tag:"web", enrolled:false },
+      ];
+
+      const TRACKERS = [
+        { id:1, course:"Full Stack Web Development", emoji:"💻", progress:73, deadline:"May 20, 2024", daysLeft:37,
+          modules:[
+            {name:"HTML & CSS Foundations",dur:"3h",done:true},{name:"JavaScript Basics",dur:"4h",done:true},
+            {name:"DOM Manipulation",dur:"3h",done:true},{name:"Async JS & Fetch",dur:"4h",done:true},
+            {name:"React Introduction",dur:"5h",done:true},{name:"React State & Props",dur:"5h",done:true},
+            {name:"REST APIs",dur:"4h",done:true},{name:"Node.js & Express",dur:"5h",done:false,current:true},
+            {name:"MongoDB & Databases",dur:"5h",done:false},{name:"Authentication",dur:"4h",done:false},
+            {name:"Deployment",dur:"3h",done:false},{name:"Capstone Project",dur:"5h",done:false},
+          ]},
+        { id:2, course:"Data Science with Python", emoji:"📊", progress:38, deadline:"Jun 15, 2024", daysLeft:63,
+          modules:[
+            {name:"Python Refresher",dur:"3h",done:true},{name:"NumPy Basics",dur:"3h",done:true},
+            {name:"Pandas DataFrames",dur:"4h",done:true},{name:"Data Visualization",dur:"4h",done:true},
+            {name:"Statistics Fundamentals",dur:"5h",done:true},{name:"Exploratory Analysis",dur:"4h",done:false,current:true},
+            {name:"Machine Learning Intro",dur:"5h",done:false},{name:"Regression Models",dur:"5h",done:false},
+            {name:"Classification",dur:"4h",done:false},{name:"Clustering",dur:"4h",done:false},
+            {name:"NLP Basics",dur:"5h",done:false},{name:"Model Evaluation",dur:"4h",done:false},
+            {name:"Deep Learning Intro",dur:"6h",done:false},{name:"Capstone",dur:"6h",done:false},
+          ]},
+        { id:3, course:"Machine Learning Basics", emoji:"🤖", progress:15, deadline:"Jul 30, 2024", daysLeft:108,
+          modules:[
+            {name:"ML Foundations",dur:"4h",done:true},{name:"Linear Algebra Review",dur:"4h",done:true},
+            {name:"Supervised Learning",dur:"5h",done:false,current:true},{name:"Unsupervised Learning",dur:"5h",done:false},
+            {name:"Neural Networks",dur:"6h",done:false},{name:"Deep Learning",dur:"6h",done:false},
+            {name:"CNNs",dur:"5h",done:false},{name:"RNNs",dur:"5h",done:false},
+            {name:"Transformers",dur:"6h",done:false},{name:"Deployment",dur:"5h",done:false},
+            {name:"Ethics in AI",dur:"3h",done:false},{name:"Capstone",dur:"8h",done:false},
+            {name:"Final Assessment",dur:"2h",done:false},{name:"Project Review",dur:"3h",done:false},
+            {name:"Certification",dur:"1h",done:false},
+          ]},
+      ];
+
+      let activeTrackerId = 1;
+      let newTrackerDays = 0;
+      let currentEnrollCourse = null;
+
+      // ═══════════════════════════════════════════════════════════
+      //  SIDEBAR
+      // ═══════════════════════════════════════════════════════════
+      const sidebar = document.getElementById('sidebar');
+      const mainContent = document.getElementById('mainContent');
+      const resizer = document.getElementById('resizer');
+
+      document.getElementById('hamburgerBtn').addEventListener('click', () => {
+        const collapsed = sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('collapsed', collapsed);
+        resizer.style.left = collapsed ? '68px' : getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w');
+      });
+
+      // Resizer drag
+      let isResizing = false;
+      resizer.addEventListener('mousedown', () => { isResizing = true; resizer.classList.add('dragging'); document.body.style.userSelect = 'none'; });
+      document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const newW = Math.min(340, Math.max(68, e.clientX));
+        document.documentElement.style.setProperty('--sidebar-w', newW + 'px');
+        sidebar.style.width = newW + 'px'; sidebar.style.minWidth = newW + 'px';
+        mainContent.style.marginLeft = newW + 'px'; resizer.style.left = newW + 'px';
+        if (newW <= 72) { sidebar.classList.add('collapsed'); mainContent.classList.add('collapsed'); }
+        else { sidebar.classList.remove('collapsed'); mainContent.classList.remove('collapsed'); }
+      });
+      document.addEventListener('mouseup', () => { isResizing = false; resizer.classList.remove('dragging'); document.body.style.userSelect = ''; });
+
+      // ═══════════════════════════════════════════════════════════
+      //  NAVIGATION
+      // ═══════════════════════════════════════════════════════════
+      const pageMeta = {
+        overview: { title:'Overview', sub:'Welcome back, Shubham 👋 Here\'s your learning snapshot' },
+        courses: { title:'Browse Courses', sub:'Discover and continue your learning journey' },
+        tracker: { title:'Task Tracker', sub:'Track your course progress and set deadlines' },
+        assessments: { title:'Assessments', sub:'Test your knowledge and earn grades' },
+        challenges: { title:'Challenges', sub:'Take on challenges to sharpen your skills' },
+        certifications: { title:'Certifications', sub:'Your earned certificates and achievements' },
+        settings: { title:'Settings', sub:'Manage your account and preferences' },
+        help: { title:'Help & Support', sub:'Find answers and get assistance' },
+      };
+
+      function switchPage(id, navEl) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('page-' + id).classList.add('active');
+        if (navEl) navEl.classList.add('active');
+        const meta = pageMeta[id] || { title:id, sub:'' };
+        document.getElementById('pageTitle').textContent = meta.title;
+        document.getElementById('pageSubtitle').textContent = meta.sub;
+        // Scroll pages to top
+        document.querySelector('.pages-container').scrollTop = 0;
+        if (id === 'tracker') renderTrackerList();
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      //  SETTINGS TABS
+      // ═══════════════════════════════════════════════════════════
+      function switchSettingsTab(tab, el) {
+        document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('settings-' + tab).classList.add('active');
+      }
+      function toggleSwitch(el) {
+        el.classList.toggle('on');
+        showToast(el.classList.contains('on') ? 'Setting enabled' : 'Setting disabled');
+      }
+      function selectTheme(el, theme) {
+        document.querySelectorAll('.theme-opt').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        showToast('Theme set to ' + theme + ' mode');
+      }
+      function selectColor(el, color) {
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+        el.classList.add('selected');
+        document.documentElement.style.setProperty('--p', color);
+        document.documentElement.style.setProperty('--p3', color + '22');
+        showToast('Accent color updated!');
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      //  FAQ
+      // ═══════════════════════════════════════════════════════════
+      function toggleFaq(el) {
+        const item = el.parentElement;
+        item.classList.toggle('open');
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      //  SEARCH
+      // ═══════════════════════════════════════════════════════════
+      const searchInput = document.getElementById('globalSearch');
+      const searchResults = document.getElementById('searchResults');
+
+      searchInput.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase().trim();
+        if (!q) { searchResults.classList.remove('open'); return; }
+        const matches = COURSES.filter(c => c.title.toLowerCase().includes(q) || c.tag.includes(q));
+        if (matches.length === 0) {
+          searchResults.innerHTML = '<div class="sr-empty">No courses found for "' + e.target.value + '"</div>';
+        } else {
+          searchResults.innerHTML = matches.map(c => `
+            <div class="sr-item" onclick="goToCourse(${c.id})">
+              <div class="sr-emoji">${c.emoji}</div>
+              <div><div class="sr-title">${c.title}</div><div class="sr-meta">${c.hours}h · ${c.modules} modules · ${c.status.replace('-',' ')}</div></div>
+            </div>`).join('');
+        }
+        searchResults.classList.add('open');
+      });
+
+      function goToCourse(id) {
+        searchResults.classList.remove('open');
+        searchInput.value = '';
+        const navEl = document.querySelector('.nav-item:nth-child(1)');
+        switchPage('courses', document.querySelectorAll('.nav-item')[1]);
+        showToast('Viewing: ' + COURSES.find(c=>c.id===id).title);
+      }
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { searchResults.classList.remove('open'); searchInput.blur(); }
+      });
+
+      // ═══════════════════════════════════════════════════════════
+      //  COURSES
+      // ═══════════════════════════════════════════════════════════
+      function renderCourses(filter = 'all') {
+        const grid = document.getElementById('coursesGrid');
+        const filtered = filter === 'all' ? COURSES : COURSES.filter(c => ['web','design','data'].includes(filter) ? c.tag === filter : c.status === filter);
+        const statusStyle = { 'in-progress':'background:var(--p3);color:var(--p)', completed:'background:var(--green2);color:var(--green)', 'not-started':'background:var(--border2);color:var(--txt3)' };
+        const statusLabel = { 'in-progress':'In Progress', completed:'Completed', 'not-started':'Not Started' };
+        grid.innerHTML = filtered.map(c => {
+          const pctLine = c.enrolled && c.status !== 'not-started' ? `<div class="progress-bar"><div class="progress-fill" style="width:${c.progress}%"></div></div><div style="font-size:11px;color:var(--txt3);margin-bottom:4px">${c.progress}% complete</div>` : '';
+          return `<div class="course-card" onclick="courseCardClick(${c.id},event)">
+            <div class="cc-thumb" style="background:${c.gradient}"><span>${c.emoji}</span><div class="cc-badge" style="${statusStyle[c.status]}">${statusLabel[c.status]}</div></div>
+            <div class="cc-body">
+              <div class="cc-title">${c.title}</div>
+              <div class="cc-meta"><span>⏱ ${c.hours}h</span><span>📖 ${c.modules} modules</span></div>
+              ${pctLine}
+              <div class="cc-foot"><span class="cc-status" style="${statusStyle[c.status]}">${statusLabel[c.status]}</span>
+              <button class="${c.enrolled?'btn-xs':'btn-xs outline'}" onclick="handleCourseBtn(${c.id},event)">${c.enrolled?(c.status==='completed'?'Review':'Continue'):'Enroll'}</button></div>
+            </div></div>`;
+        }).join('') || '<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">😕</div><div>No courses found for this filter.</div></div>';
+      }
+      function filterCourses(filter, el) {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active'); renderCourses(filter);
+      }
+      function courseCardClick(id, e) { if (e.target.tagName === 'BUTTON') return; }
+      function handleCourseBtn(id, e) {
+        e.stopPropagation();
+        const c = COURSES.find(c => c.id === id);
+        if (c.enrolled) { showToast(c.status === 'completed' ? `Reviewing "${c.title}"` : `Continuing "${c.title}"...`); }
+        else { currentEnrollCourse = c; document.getElementById('enrollModalTitle').textContent = 'Enroll in ' + c.title; document.getElementById('enrollModalDesc').textContent = `You'll get access to all ${c.modules} modules (${c.hours}h) in ${c.title}.`; openModal('enrollModal'); }
+      }
+      function confirmEnroll() {
+        if (!currentEnrollCourse) return;
+        currentEnrollCourse.enrolled = true; closeModal('enrollModal');
+        showToast(`Enrolled in "${currentEnrollCourse.title}"! 🎉`); renderCourses('all');
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      //  TRACKER
+      // ═══════════════════════════════════════════════════════════
+      function renderTrackerList() {
+        document.getElementById('trackerList').innerHTML = TRACKERS.map(t => `
+          <div class="task-item ${t.id===activeTrackerId?'active-task':''}" onclick="selectTracker(${t.id})">
+            <div class="task-header"><span class="task-emoji">${t.emoji}</span>
+              <div class="task-info"><div class="task-name">${t.course}</div><div class="task-sub">Due ${t.deadline} · ${t.daysLeft}d left</div></div>
+              <div class="task-pct">${t.progress}%</div></div>
+            <div class="task-prog"><div class="task-prog-fill" style="width:${t.progress}%"></div></div>
+          </div>`).join('');
+        renderTrackerDetail(activeTrackerId);
+      }
+      function selectTracker(id) { activeTrackerId = id; renderTrackerList(); }
+      function renderTrackerDetail(id) {
+        const t = TRACKERS.find(t => t.id === id);
+        if (!t) return;
+        const detail = document.getElementById('trackerDetail');
+        const done = t.modules.filter(m => m.done).length;
+        const total = t.modules.length;
+        const currentMod = t.modules.find(m => m.current);
+        const milestones = [0, Math.floor(total/3), Math.floor(2*total/3), total-1].filter((v,i,a)=>a.indexOf(v)===i);
+        let tlHtml = '<div class="h-track">';
+        milestones.forEach((mi, idx) => {
+          const m = t.modules[mi];
+          const cls = m.done?'done':m.current?'current':'upcoming';
+          const icon = m.done?'✓':m.current?'▶':mi+1;
+          tlHtml += `<div class="h-node"><div class="h-circle ${cls}">${icon}</div><div class="h-lbl">${m.name.split(' ').slice(0,2).join(' ')}</div><div class="h-date">Module ${mi+1}</div></div>`;
+          if (idx < milestones.length-1) tlHtml += `<div class="h-connector ${mi<done-1?'done':''}"></div>`;
+        });
+        tlHtml += '</div>';
+        const modGrid = t.modules.map((m,i) => {
+          const cls = m.done?'done':m.current?'current':'';
+          const icon = m.done?'✅':m.current?'▶️':'⏸️';
+          return `<div class="mod-card ${cls}" onclick="handleModuleClick(${id},${i})">
+            <div class="mod-top"><span class="mod-num">Module ${i+1}</span><span class="mod-status-icon">${icon}</span></div>
+            <div class="mod-name">${m.name}</div><div class="mod-dur">⏱ ${m.dur}</div></div>`;
+        }).join('');
+        const currentCard = currentMod ? `
+          <div class="current-module-card">
+            <div class="cm-title">Currently Active</div>
+            <div class="cm-name">${currentMod.name}</div>
+            <div class="cm-progress-wrap"><div class="cm-progress-fill" style="width:${t.progress}%"></div></div>
+            <div class="cm-foot"><span style="font-size:13px;opacity:.8">${done} / ${total} modules done</span>
+              <div style="display:flex;gap:8px">
+                <button class="btn-outline-white" onclick="showToast('Opening module resources')">Resources</button>
+                <button class="btn-white" onclick="completeCurrentModule(${id})">Mark Complete ✓</button>
+              </div></div></div>` :
+          `<div style="text-align:center;padding:20px;color:var(--green);font-weight:700;font-size:16px">🎉 All modules completed! Congratulations!</div>`;
+        detail.innerHTML = `<div class="tracker-detail">
+          <div class="detail-head"><div>
+            <div class="detail-course-name">${t.emoji} ${t.course}</div>
+            <div class="detail-meta">Deadline: ${t.deadline} · ${t.daysLeft} days remaining · ${done}/${total} modules</div></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="status-chip" style="background:var(--p3);color:var(--p)">${t.progress}% done</span>
+              <button class="btn-xs outline" onclick="removeTracker(${id})" style="color:var(--red);border-color:var(--red)">Remove</button></div></div>
+          <div class="h-timeline">${tlHtml}</div>
+          <div style="height:50px"></div>
+          ${currentCard}
+          <div style="margin-bottom:14px"><div class="card-title" style="font-size:14px;margin-bottom:10px">All Modules</div><div class="modules-grid">${modGrid}</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-xs outline" onclick="showToast('Progress report exported!')">Export Report</button>
+            <button class="btn-xs outline" onclick="showToast('Reminder set for tomorrow 9am!')">Set Reminder</button>
+            <button class="btn-xs" onclick="showToast('Sharing progress...')">Share Progress</button></div></div>`;
+      }
+      function handleModuleClick(trackerId, modIdx) {
+        const t = TRACKERS.find(t=>t.id===trackerId);
+        const m = t.modules[modIdx];
+        if (m.done) { showToast(`"${m.name}" already completed ✓`); return; }
+        if (m.current) { showToast(`Continuing "${m.name}"...`); return; }
+        showToast(`"${m.name}" is not yet unlocked. Complete previous modules first.`);
+      }
+      function completeCurrentModule(trackerId) {
+        const t = TRACKERS.find(t=>t.id===trackerId);
+        const curIdx = t.modules.findIndex(m=>m.current);
+        if (curIdx === -1) return;
+        t.modules[curIdx].done = true; t.modules[curIdx].current = false;
+        if (curIdx+1 < t.modules.length) t.modules[curIdx+1].current = true;
+        t.progress = Math.round(t.modules.filter(m=>m.done).length / t.modules.length * 100);
+        showToast(`Module ${curIdx+1} completed! 🎉`); renderTrackerList();
+      }
+      function removeTracker(id) {
+        if (!confirm('Remove this tracker?')) return;
+        const idx = TRACKERS.findIndex(t=>t.id===id);
+        if (idx > -1) TRACKERS.splice(idx, 1);
+        activeTrackerId = TRACKERS.length > 0 ? TRACKERS[0].id : null;
+        if (!activeTrackerId) document.getElementById('trackerDetail').innerHTML = '<div class="empty-state"><div class="es-icon">🎯</div><div>No active trackers. Add one below.</div></div>';
+        renderTrackerList();
+      }
+      function toggleAddForm() {
+        const form = document.getElementById('addForm');
+        const btn = document.querySelector('#addTrackerCard .btn-xs');
+        const open = form.style.display === 'none';
+        form.style.display = open ? 'block' : 'none';
+        btn.textContent = open ? 'Collapse' : 'Expand';
+      }
+      function selectTrackerDays(d, el) {
+        newTrackerDays = d;
+        document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('sel'));
+        el.classList.add('sel');
+        document.getElementById('customTrackerDays').value = '';
+        updateNewDeadline();
+      }
+      function customDaysInput(el) { newTrackerDays = parseInt(el.value)||0; document.querySelectorAll('.day-btn').forEach(b=>b.classList.remove('sel')); updateNewDeadline(); }
+      function updateNewDeadline() {
+        const el = document.getElementById('newDeadlinePreview');
+        if (newTrackerDays > 0) { const d = new Date(); d.setDate(d.getDate()+newTrackerDays); el.textContent = `📅 Target deadline: ${d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}`; el.style.display = 'block'; }
+        else el.style.display = 'none';
+      }
+      let trackerIdCounter = 10;
+      function addNewTracker() {
+        const sel = document.getElementById('newTrackerCourse').value;
+        if (!sel) { showToast('Please select a course!'); return; }
+        if (newTrackerDays <= 0) { showToast('Please set a timeline!'); return; }
+        if (TRACKERS.find(t=>t.course===sel)) { showToast("You're already tracking this course!"); return; }
+        const deadline = new Date(); deadline.setDate(deadline.getDate()+newTrackerDays);
+        const emojis = {'Full Stack Web Development':'💻','UI/UX Design Fundamentals':'🎨','Data Science with Python':'📊','React & Next.js Mastery':'⚛️','Node.js & Backend Dev':'🗄️','DevOps & Cloud Basics':'☁️'};
+        TRACKERS.push({ id:++trackerIdCounter, course:sel, emoji:emojis[sel]||'📘', progress:0,
+          deadline:deadline.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}), daysLeft:newTrackerDays,
+          modules:[{name:'Module 1: Introduction',dur:'2h',done:false,current:true},{name:'Module 2: Core Concepts',dur:'3h',done:false},{name:'Module 3: Deep Dive',dur:'4h',done:false},{name:'Module 4: Practice',dur:'3h',done:false},{name:'Module 5: Assessment',dur:'2h',done:false}]
+        });
+        activeTrackerId = trackerIdCounter; toggleAddForm();
+        document.getElementById('newTrackerCourse').value = ''; newTrackerDays = 0;
+        document.getElementById('newDeadlinePreview').style.display = 'none';
+        document.querySelectorAll('.day-btn').forEach(b=>b.classList.remove('sel'));
+        document.getElementById('customTrackerDays').value = '';
+        showToast(`Tracker added for "${sel}" 🎯`); renderTrackerList();
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      //  ENHANCED BAR CHART
+      // ═══════════════════════════════════════════════════════════
+      const chartData = {
+        monthly: {
+          labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+          primary: [28.8, 0, 22, 36, 0, 31.2],
+          secondary: [0, 14, 0, 0, 24.8, 0],
+          maxVal: 40,
+          subtitle: 'Jan – Jun 2024 · Total: 157h'
+        },
+        weekly: {
+          labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+          primary: [1.8, 0, 1.2, 3.4, 0, 0, 2.2],
+          secondary: [0, 2.8, 0, 0, 2.4, 0.8, 0],
+          maxVal: 4,
+          subtitle: 'This Week · Total: 14.6h'
+        }
+      };
+      let currentChartType = 'monthly';
+
+      function buildChart(type) {
+        currentChartType = type;
+        const d = chartData[type];
+        const chart = document.getElementById('barChart');
+        const subtitle = document.getElementById('chartSubtitle');
+        const gridLines = document.getElementById('chartGridLines');
+        subtitle.textContent = d.subtitle;
+
+        // Update grid labels
+        const maxH = d.maxVal;
+        const steps = [maxH, maxH*0.75, maxH*0.5, maxH*0.25, 0];
+        const labels = gridLines.querySelectorAll('.grid-label');
+        labels.forEach((l, i) => { l.textContent = steps[i] === 0 ? '0' : steps[i] + 'h'; });
+
+        chart.innerHTML = d.labels.map((label, i) => {
+          const pH = d.primary[i] ? Math.round((d.primary[i]/maxH)*100) : 0;
+          const sH = d.secondary[i] ? Math.round((d.secondary[i]/maxH)*100) : 0;
+          const hasBoth = pH > 0 && sH > 0;
+          const hasOnly = (v, h) => v > 0 ? `<div class="bc-bar${h===sH?' alt':''}" style="height:${h}%;min-height:4px" data-val="${v}h"><div class="bc-tooltip">${v}h</div></div>` : '';
+          const bars = hasBoth
+            ? `<div class="bc-bar" style="height:${pH}%" data-val="${d.primary[i]}h"><div class="bc-tooltip">${d.primary[i]}h</div></div><div class="bc-bar alt" style="height:${sH}%" data-val="${d.secondary[i]}h"><div class="bc-tooltip">${d.secondary[i]}h</div></div>`
+            : (pH > 0 ? `<div class="bc-bar" style="height:${pH}%" data-val="${d.primary[i]}h"><div class="bc-tooltip">${d.primary[i]}h</div></div>` : `<div class="bc-bar alt" style="height:${sH}%" data-val="${d.secondary[i]}h"><div class="bc-tooltip">${d.secondary[i]}h</div></div>`);
+          return `<div class="bc"><div class="bc-bars">${bars}</div><div class="bc-lbl">${label}</div></div>`;
+        }).join('');
+
+        // Animate bars
+        chart.querySelectorAll('.bc-bar').forEach((bar, i) => {
+          const h = bar.style.height;
+          bar.style.height = '0';
+          setTimeout(() => { bar.style.transition = 'height .6s cubic-bezier(.4,0,.2,1)'; bar.style.height = h; }, i * 60 + 50);
+        });
+      }
+
+      function switchChartView(el, type) {
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        el.classList.add('active');
+        buildChart(type);
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      //  TO-DO
+      // ═══════════════════════════════════════════════════════════
+      function toggleTodo(cb) {
+        const done = cb.classList.toggle('done');
+        cb.textContent = done ? '✓' : '';
+        cb.nextElementSibling.classList.toggle('done', done);
+        updateTodoCount();
+      }
+      function addTodo() {
+        const input = document.getElementById('newTodoInput');
+        const val = input.value.trim();
+        if (!val) { showToast('Please enter a task!'); return; }
+        const list = document.getElementById('todoList');
+        const item = document.createElement('div');
+        item.className = 'todo-item';
+        item.innerHTML = `<div class="todo-cb" onclick="toggleTodo(this)"></div><div class="todo-txt">${val}</div><span class="todo-tag" style="background:var(--border2);color:var(--txt3)">New</span>`;
+        list.appendChild(item);
+        input.value = ''; updateTodoCount(); showToast('Task added!');
+      }
+      function updateTodoCount() {
+        const total = document.querySelectorAll('.todo-item').length;
+        document.getElementById('todoCount').textContent = total + ' task' + (total!==1?'s':'');
+      }
+      document.getElementById('newTodoInput').addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+
+      // ═══════════════════════════════════════════════════════════
+      //  MISC
+      // ═══════════════════════════════════════════════════════════
+      function setActive(el) {
+        el.closest('div').querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+      }
+      function toggleNotif() { document.getElementById('notifPanel').classList.toggle('open'); }
+      function markAllRead() {
+        document.getElementById('notifBadge').style.display = 'none';
+        showToast('All notifications marked as read');
+        document.getElementById('notifPanel').classList.remove('open');
+      }
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.icon-btn') && !e.target.closest('.notif-panel')) document.getElementById('notifPanel').classList.remove('open');
+      });
+
+      let toastTimer;
+      function showToast(msg, icon = '✓') {
+        const t = document.getElementById('toast');
+        t.innerHTML = `<span style="font-size:16px">${icon}</span><span>${msg}</span>`;
+        t.style.opacity = '1'; t.style.transform = 'translateY(0)';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(8px)'; }, 2800);
+      }
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+      document.getElementById('enrollModal').addEventListener('click', e => { if (e.target === document.getElementById('enrollModal')) closeModal('enrollModal'); });
+
+      // ═══════════════════════════════════════════════════════════
+      //  INIT
+      // ═══════════════════════════════════════════════════════════
+      window.addEventListener('load', () => {
+        renderCourses();
+        renderTrackerList();
+        buildChart('monthly');
+      });
+    </script>
+  </body>
+</html>
